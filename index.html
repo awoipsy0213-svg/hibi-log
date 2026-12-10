@@ -82,14 +82,24 @@
 .calendar-layout .entry .actionicon{width:36px;min-width:36px}
 .distribution-url{display:block;padding:8px;background:var(--surface);border:1px solid var(--line);border-radius:8px;font-size:12px;overflow-wrap:anywhere;user-select:all;margin:7px 0}
 @media(max-width:350px){.calendar-layout .preset-number{width:30px;min-width:30px;font-size:20px}.calendar-layout .travel-head .kind{font-size:12px;gap:3px}.calendar-layout .travel-head .amount{font-size:12px}.calendar-layout .travel-head .sectionactions{gap:2px}}
+
+.travel-history-fold{padding:0!important;border:1px solid var(--line);border-radius:9px;background:var(--card);overflow:hidden}
+.travel-history-fold>summary{display:flex;align-items:center;gap:8px;list-style:none;cursor:pointer;min-height:44px;padding:6px 10px;color:var(--travel-accent,var(--blue));font-size:13px;font-weight:650}
+.travel-history-fold>summary::-webkit-details-marker{display:none}
+.travel-history-fold>summary small{margin-left:auto;font-size:11px;font-weight:500;color:var(--muted)}
+.travel-history-fold>summary::after{content:'›';font-size:19px;line-height:1;color:var(--muted)}
+.travel-history-fold[open]>summary::after{content:'⌄'}
+.travel-history-fold[open]>summary{border-bottom:1px solid var(--line)}
+.travel-history-fold>summary:focus-visible{outline:2px solid var(--focus);outline-offset:-2px}
+.travel-history-fold>.historyfilters,.travel-history-fold>#travel-history-results{margin:6px 8px}
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.11.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.12.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
 <script>
 'use strict';
-const APP_RELEASE='1.11.0';
+const APP_RELEASE='1.12.0';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
@@ -478,7 +488,7 @@ function attendanceExtra(d){
 function travelHistoryLabel(d){return `${isFlatTravel(d)?d.mode+' / '+(d.vendor||d.location||'名称未入力'):d.mode+' '+travelTitle(d)+' / '+d.trip}${d.project?' / '+d.project:''}${travelAmount(d)===null?'':' / '+yen(travelAmount(d))}`}
 function routeHistory(){return getHistory().travel.filter(d=>!incomplete({kind:'travel',data:d}))}
 function travelHistoryUI(h){
-  return h.length?`<div class="historyblock"><span class="muted">登録済み明細（タップで再利用）</span><div class="historyfilters"><input type="search" id="travel-history-search" class="search" placeholder="駅・PJ・施設名で検索" aria-label="交通費履歴検索"><select id="travel-history-kind" aria-label="交通費履歴の種類"><option value="">すべて</option>${options(TRAVEL_TYPES,'')}</select></div><div id="travel-history-results">${travelSearchRows(h)}</div></div>`:''
+  return h.length?`<details class="historyblock travel-history-fold" id="travel-history-fold"><summary><span>履歴から入力</span><small>${h.length}件</small></summary><div class="historyfilters"><input type="search" id="travel-history-search" class="search" placeholder="駅・PJ・施設名で検索" aria-label="交通費履歴検索"><select id="travel-history-kind" aria-label="交通費履歴の種類"><option value="">すべて</option>${options(TRAVEL_TYPES,'')}</select></div><div id="travel-history-results">${travelSearchRows(h)}</div></details>`:''
 }
 function travelEditor(d,h){
   const flat=isFlatTravel(d);
@@ -500,7 +510,7 @@ function updateEditorLayout(v){
     const label=$('#fare-label');if(label)label.textContent=flat?'支払金額（円）':'片道金額（円）';fareHints(d)
   }
 }
-function selectTravelHistory(i){const d=editContext?.travelHistory?.[i];if(!d)return;fillFields({...d,note:''});toast(isFlatTravel(d)?'履歴を入力しました。今回の支払額を確認してください。':'履歴を入力しました。運賃を確認してください。')}
+function selectTravelHistory(i){const d=editContext?.travelHistory?.[i];if(!d)return;fillFields({...d,note:''});const fold=$('#travel-history-fold');if(fold)fold.open=false;toast(isFlatTravel(d)?'履歴を入力しました。今回の支払額を確認してください。':'履歴を入力しました。運賃を確認してください。')}
 function pickHistoryValue(el){
   const f=el.closest('form'),k=el.dataset.pickTarget,v=el.value;if(!f||!v||!f.elements[k])return;
   f.elements[k].value=v;el.value='';
@@ -919,7 +929,7 @@ function designSettings(){const d=normalizeDesign(db.prefs.design),labels={light
 function helpSettings(){
  const help=[
  ['1. 毎日の入力','<ol><li>カレンダーで日付を選びます。</li><li>勤怠枠のビルアイコンで定型勤務を登録。＋で時刻や休憩を手入力できます。</li><li>布団（ベッド）アイコンから休み・半休・時間休を登録します。</li><li>日別詳細を左へスワイプで翌日、右へスワイプで前日。矢印でも移動できます。</li></ol>'],
- ['2. 交通費・経費','<ol><li>交通費見出しの①②③をタップすると選択日に保存されます。番号と経路の対応は設定で確認できます。未設定・登録済み・利用不可の番号は非表示になります。</li><li>設定の「交通費テンプレート」で3件の名前・区間・金額を編集できます。往復は片道運賃の2倍です。</li><li>＋から手入力。経費は内容・金額・必要に応じて領収書を登録します。</li><li>同一明細の二重登録を防ぎます。用途「事務所通勤」の電車テンプレートは1日1経路です。</li></ol>'],
+ ['2. 交通費・経費','<ol><li>交通費見出しの①②③をタップすると選択日に保存されます。番号と経路の対応は設定で確認できます。未設定・登録済み・利用不可の番号は非表示になります。</li><li>設定の「交通費テンプレート」で3件の名前・区間・金額を編集できます。往復は片道運賃の2倍です。</li><li>＋から手入力。「履歴から入力」を開くと、過去の交通費を検索・再利用できます。選択すると自動で閉じます。経費は内容・金額・必要に応じて領収書を登録します。</li><li>同一明細の二重登録を防ぎます。用途「事務所通勤」の電車テンプレートは1日1経路です。</li></ol>'],
  ['3. 勤怠・休暇グラフ','<p>勤怠タブでは日付別に出勤から退勤までの帯と休暇帯を表示します。棒に重ねた文字は実働・休憩・早出・残業・休暇の記録です。休憩の正確な位置は未記録のため棒に描きません。翌日退勤がある月は時間軸を延長します。未登録の日も表示し、日付からカレンダー、＋から入力画面を開けます。</p><p>半休・時間休は休暇開始・終了時刻を勤務と別に設定します。勤務中の休憩と休暇中の休憩を分けて入力し、休暇帯と重なる勤務は実働から除外します。残日数や給与は計算しません。</p>'],
  ['4. 選択追加・一括編集','<ol><li>カレンダーの年月横の「選択追加」を開きます。</li><li>定型勤務、交通費テンプレート、または両方を選びます。</li><li>対象日をチェックして登録。実際に勤務・移動した日だけ選びます。祝日は自動判定せず、既存記録は上書きしません。</li><li>一覧ではチェックボックスで明細を選択し、一括編集・削除できます。交通費と経費は日別にまとめています。</li></ol>'],
  ['5. 月末のExcel出力','<ol><li>出力タブで開始日・終了日を指定します。表示月・今月・先月・選択日・全期間からも設定できます。</li><li>勤怠・交通費・経費のうち必要な項目だけにチェックを入れます。件数・合計を確認し、必要に応じて入力途中を除外します。「内容確認」で選んだ期間と項目のExcel明細・列を確認できます。</li><li>選択した項目を一括出力すると、チェックした項目だけが1つのExcelの別シートに出力されます。1項目だけ選べば1シートです。</li><li>PCで作業する場合は同期、またはスマホでJSONバックアップを保存しPCで復元します。</li><li>現在はセルへの一覧出力です。会社指定書式への自動転記、給与・法定割増の計算は未対応です。領収書の画像はExcelに埋め込まず、登録有無とファイル名を記載します。</li></ol>'],
