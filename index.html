@@ -152,14 +152,15 @@
 .attendance-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:5px 0}.attendance-metrics .metric{min-width:0;padding:6px 4px;text-align:center}.attendance-metrics .metric small{font-size:10px;white-space:nowrap;display:block;line-height:1.2}.attendance-metrics .metric strong{display:block;font-size:17px;line-height:1.3;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.attendance-metrics .metric.paid{background:var(--leave-tint);border-color:var(--line)}.attendance-metrics .metric.paid strong{color:var(--leave-accent)}.attendance-metrics .metric.paid strong.long{font-size:13px}.attendance-metrics .metric.paid small.submetric{white-space:normal;font-size:9px;color:var(--muted);margin-top:2px}.leave-summary-foot{display:flex;justify-content:space-between;align-items:center;gap:4px;min-height:30px;font-size:10px;color:var(--muted)}.leave-summary-foot .mini{min-height:34px;font-size:11px;white-space:nowrap;flex-shrink:0}.leave-summary-foot>span{min-width:0;overflow-wrap:anywhere}.paid-leave-details{font-size:12px;line-height:1.6;color:var(--muted)}.paid-leave-status{font-size:12px;padding:7px 8px;border-radius:8px;background:var(--leave-tint);color:var(--ink);overflow-wrap:anywhere}@media(max-width:360px){.attendance-metrics .metric{padding:5px 2px}.attendance-metrics .metric small{font-size:9px}.attendance-metrics .metric strong{font-size:15px}.attendance-metrics .metric.paid strong.long{font-size:12px}}
 
 .attendance-metrics{margin-bottom:5px}.attendance-metrics .metric .submetric{line-height:1.15}.paid-grant-grid{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:3px 10px;align-items:center}.paid-grant-grid .field{display:contents}.paid-grant-grid .field>span{font-size:12px;color:var(--ink)}.paid-grant-grid input{min-width:0;width:100%;min-height:40px;text-align:right}.paid-plan-card{border:1px solid var(--line);border-radius:9px;padding:8px;margin-top:8px}.paid-plan-card>summary{font-size:13px;font-weight:700;cursor:pointer;min-height:38px;display:flex;align-items:center;gap:6px;list-style:none}.paid-plan-card>summary::-webkit-details-marker{display:none}.paid-plan-card>summary::after{content:'›';margin-left:auto;color:var(--muted);font-size:20px}.paid-plan-card[open]>summary::after{content:'⌄'}.paid-leave-status{font-variant-numeric:tabular-nums}.paid-leave-status small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.paid-leave-details{font-size:11px;line-height:1.6;color:var(--muted)}.paid-plan-card .fields{margin-top:4px}
+.sync-status-button{border:1px solid var(--line);border-radius:9px;min-height:36px;padding:5px 7px;background:var(--card);max-width:112px;overflow:hidden;text-overflow:ellipsis}.sync-status-button[data-tone="warning"]{color:var(--orange)}.sync-status-button[data-tone="error"]{color:var(--red)}.sync-status-button[data-tone="success"]{color:var(--green)}.sync-detail{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}.sync-reload{margin-top:8px}.sync-reload[hidden]{display:none}.settings-dirty-note{color:var(--orange)}
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.18.1</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.19.0</div></div></div><div class="topmeta"><button type="button" class="status sync-status-button" id="status" data-action="cloud-status" aria-label="アカウントと同期状況">端末保存</button><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
 <script>
 'use strict';
-const APP_RELEASE='1.18.1';
+const APP_RELEASE='1.19.0';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
@@ -212,12 +213,30 @@ function sessionOwner(c){try{return c?.session?.user?.id&&c.session.access_token
 function prefGroup(p,k){return Object.fromEntries(SYNC_PREF_GROUPS[k].map(x=>[x,p[x]??null]))}
 function prefStamp(t){const n=Date.parse(t);return Number.isFinite(n)&&n<=Date.now()+86400000?new Date(n).toISOString():null}
 function seedPrefs(d){const v={...d.prefVersions},def=emptyDatabase().prefs;for(const k of Object.keys(SYNC_PREF_GROUPS)){if(!prefStamp(v[k])){delete v[k];if(JSON.stringify(prefGroup(d.prefs,k))!==JSON.stringify(prefGroup(def,k)))v[k]=LEGACY_PREF_STAMP}}return {...d,prefVersions:v}}
+// Sync acknowledgements are local metadata; never uploaded as user records.
+function normalizedSyncMeta(d){
+ const m=d.syncMeta,valid=m&&Array.isArray(m.pendingRecords)&&Array.isArray(m.pendingPrefs);
+ const allRecords=Object.keys(d.records||{}),allPrefs=Object.keys(SYNC_PREF_GROUPS).filter(k=>prefStamp(d.prefVersions?.[k]));
+ const last=typeof m?.lastSuccess==='string'&&Number.isFinite(Date.parse(m.lastSuccess))?m.lastSuccess:null;
+ return {lastSuccess:last,pendingRecords:valid?[...new Set(m.pendingRecords.filter(k=>Object.prototype.hasOwnProperty.call(d.records,k)))]:allRecords,pendingPrefs:valid?[...new Set(m.pendingPrefs.filter(k=>allPrefs.includes(k)))]:allPrefs}
+}
+function sameValue(a,b){return a===b||JSON.stringify(a)===JSON.stringify(b)}
+function pendingMeta(before,next){
+ const m=normalizedSyncMeta(before),rec=new Set(m.pendingRecords),prefs=new Set(m.pendingPrefs);
+ for(const [k,r] of Object.entries(next.records))if(!sameValue(r,before.records[k]))rec.add(k);
+ for(const k of Object.keys(SYNC_PREF_GROUPS))if(next.prefVersions[k]!==before.prefVersions[k])prefs.add(k);
+ return normalizedSyncMeta({...next,syncMeta:{lastSuccess:m.lastSuccess,pendingRecords:[...rec],pendingPrefs:[...prefs]}})
+}
+function confirmedMeta(next,remote,prefs,at=new Date().toISOString()){
+ const rr=new Map(remote.map(r=>[r.id,r])),pp=new Map(prefs.map(r=>[r.setting_key,prefStamp(r.updated_at)]));
+ return {lastSuccess:at,pendingRecords:Object.values(next.records).filter(r=>recordWins(r,rr.get(r.id))).map(r=>r.id),pendingPrefs:Object.keys(SYNC_PREF_GROUPS).filter(k=>{const t=prefStamp(next.prefVersions[k]);return t&&(!pp.get(k)||t>pp.get(k))})}
+}
 function loadScope(bound){
  const raw=localStorage.getItem(scopedKey(STORE,bound)),draftRaw=localStorage.getItem(scopedKey(DRAFTS,bound));
  let d=raw===null?emptyDatabase(bound):JSON.parse(raw),dr=draftRaw===null?{}:JSON.parse(draftRaw);
  if(!d||!d.records||typeof d.records!=='object'||Array.isArray(d.records)||(d.bound||null)!==bound||!dr||typeof dr!=='object'||Array.isArray(dr))throw Error('保存領域の形式または所有者が一致しません。');
  d={...emptyDatabase(bound),...d,bound,prefs:{...DEFAULT_PREF,...d.prefs},prefVersions:{...d.prefVersions}};
- d.history=mergeHistory(d.history,d.records);return {db:bound?seedPrefs(d):d,drafts:dr}
+ d.history=mergeHistory(d.history,d.records);if(bound){d=seedPrefs(d);d.syncMeta=normalizedSyncMeta(d)}return {db:d,drafts:dr}
 }
 function migrateLegacyAccount(){
  const raw=localStorage.getItem(STORE);if(raw===null)return;
@@ -231,25 +250,77 @@ function migrateLegacyAccount(){
 let cloud=readLocal(CLOUD,{url:'',key:'',session:null});
 if(!cloud||typeof cloud!=='object')cloud={url:'',key:'',session:null};
 if(cloud.session&&!sessionOwner(cloud))cloud={...cloud,session:null};
-let owner=sessionOwner(cloud),storageReady=true,scopeInvalidated=false,db,drafts;
-try{migrateLegacyAccount();const loaded=loadScope(owner);db=loaded.db;drafts=loaded.drafts}
+let owner=sessionOwner(cloud),storageReady=true,scopeInvalidated=false,db,drafts,scopeRaw=null,externalPending=false,settingsDirty=false;
+try{migrateLegacyAccount();const loaded=loadScope(owner);db=loaded.db;drafts=loaded.drafts;scopeRaw=localStorage.getItem(scopedKey(STORE,owner))}
 catch(e){storageReady=false;storageError='保存領域を開けません。元データを保持しています。'+e.message;db=emptyDatabase(owner);drafts={}}
 function scopeCurrent(){if(!storageReady||scopeInvalidated)return false;try{return sessionOwner(JSON.parse(localStorage.getItem(CLOUD)||'null'))===owner}catch(_){return false}}
 let daySwipe=null,swipeSuppressUntil=0;
-let active='calendar', selected=today(), month=selected.slice(0,7), chosen=new Set(), search='', onlyIncomplete=false, syncState='', syncing=false,syncAgain=false,syncTimer,editContext=null,draftTimer;
+let active='calendar', selected=today(), month=selected.slice(0,7), chosen=new Set(), search='', onlyIncomplete=false, syncState='', syncing=false,syncAgain=false,syncTimer,editContext=null,draftTimer,retryCount=0,reauthRequired=false;
 function stamp(){clock=Math.max(Date.now(),clock+1);return new Date(clock).toISOString()}
 function bumpClock(records){for(const r of Object.values(records||{})){const t=Date.parse(r.updatedAt);if(Number.isFinite(t)&&t>Date.now()+86400000)continue;if(Number.isFinite(t))clock=Math.max(clock,t)}}
 bumpClock(db.records);bumpPrefClock(db.prefVersions);
 function toast(s){const t=$('#toast');t.textContent=s;t.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2600)}
-function showStatus(){const el=$('#status');if(!el)return;el.textContent=storageError?'保存エラー':syncing?'同期中…':cloud.session?(syncState||'クラウド連携'):'未ログイン・端末保存';el.title=storageError||syncState||'端末内の保存';el.style.color=storageError?'#b52e3c':''}
+function syncLabel(){
+ if(storageError)return ['保存エラー','error'];
+ if(externalPending)return ['別タブ更新','warning'];
+ if(!cloud.session)return ['端末保存',''];
+ if(reauthRequired)return ['再ログイン','error'];
+ if(!navigator.onLine)return ['オフライン','warning'];
+ if(settingsDirty)return ['設定編集中','warning'];
+ if(syncing)return ['同期中…',''];
+ const m=normalizedSyncMeta(db),n=m.pendingRecords.length+m.pendingPrefs.length;
+ if(syncState.startsWith('同期失敗'))return ['同期失敗','error'];
+ if(n)return ['未同期 '+n,'warning'];
+ return m.lastSuccess?['同期済','success']:['同期待ち','warning']
+}
+function syncDetails(){
+ if(!cloud.session)return '未ログイン：端末内に保存しています。';
+ const m=normalizedSyncMeta(db),stamp=m.lastSuccess?new Date(m.lastSuccess).toLocaleString('ja-JP'):'未確認';
+ return '状態：'+(externalPending?'別タブの更新あり。再読み込みが必要です。':reauthRequired?'ログインの有効期限切れ、またはアクセス権限を確認してください。':syncState||syncLabel()[0])+'\n最終同期確認：'+stamp+'\n未同期：記録 '+m.pendingRecords.length+'件 ／ 設定 '+m.pendingPrefs.length+'グループ'+(settingsDirty?'\n設定編集中は自動同期を保留します。':'')
+}
+function showStatus(){
+ const [label,tone]=syncLabel(),el=$('#status');if(el){el.textContent=label;el.title=storageError||syncDetails();el.dataset.tone=tone}
+ const detail=$('#cloud-sync-info');if(detail)detail.textContent=syncDetails();
+ const reload=$('#cloud-refresh-local');if(reload)reload.hidden=!externalPending;
+ const retry=$('#cloud-reauth');if(retry)retry.hidden=!reauthRequired
+}
+// Detect writes by other tabs before saving. Preserve unsaved UI if a conflict exists.
+function sameStoredData(a,b){
+ const {syncMeta:am,...aa}=a,{syncMeta:bm,...bb}=b;return sameValue(aa,bb)
+}
+function scopeFresh(refresh=false){
+ if(!scopeCurrent())return false;
+ try{
+  const raw=localStorage.getItem(scopedKey(STORE,owner));
+  if(raw===scopeRaw){externalPending=false;return true}
+  const next=loadScope(owner);
+  if(sameStoredData(db,next.db)){
+   if(owner)db={...db,syncMeta:next.db.syncMeta};scopeRaw=raw;externalPending=false;return true
+  }
+  if(!refresh||dlg.open||settingsDirty||connecting){externalPending=true;showStatus();return false}
+  db=next.db;drafts=next.drafts;scopeRaw=raw;externalPending=false;bumpClock(db.records);bumpPrefClock(db.prefVersions);chosen.clear();render();return true
+ }catch(e){storageError='別タブの保存内容を読み込めません。元データを保持しています。';showStatus();return false}
+}
+function refreshLocalView(){
+ if(dlg.open){toast('入力画面を閉じてから読み込み直してください。');return false}
+ if(settingsDirty&&!confirm('保存していない設定を破棄して、最新の端末データを読み込みますか？'))return false;
+ settingsDirty=false;
+ const ok=scopeFresh(true);if(ok){render();toast('最新の端末データを読み込みました');scheduleSync()}return ok
+}
+function openCloudStatus(){
+ if(active!=='settings')changeTab('settings');
+ const section=app?.querySelector?.('.setting-group[data-setting-key="cloud"]');if(section){section.open=true;section.scrollIntoView?.({block:'start',behavior:'smooth'})}settingsOpen.add('cloud');showStatus()
+}
 function bumpPrefClock(versions){for(const t of Object.values(versions||{})){const valid=prefStamp(t);if(valid)clock=Math.max(clock,Date.parse(valid))}}
 function commit(next,msg='保存しました',sync=true,remote=false){
  if(!scopeCurrent()){toast('保存領域が変更されたか読み込みに失敗しました。再読み込みしてください。');return false}
+ if(!scopeFresh(false)){toast('別タブで更新されました。入力は閉じず、同期状況から最新データを確認してください。');return false}
  if(next.bound!==owner)throw Error('保存先が一致しません。');
  const versions={...next.prefVersions};let changed=false;
  if(!remote)for(const k of Object.keys(SYNC_PREF_GROUPS))if(JSON.stringify(prefGroup(next.prefs,k))!==JSON.stringify(prefGroup(db.prefs,k))){versions[k]=stamp();changed=true}
  next={...next,prefVersions:versions,history:mergeHistory(mergeHistory(db.history,db.records),next.records,next.history)};
- if(!writeLocal(scopedKey(STORE,owner),next)){toast(storageError);return false}db=next;storageError='';showStatus();if(msg)toast(msg);if(sync||changed)scheduleSync();return true
+ if(owner&&!remote)next.syncMeta=pendingMeta(db,next);
+ if(!writeLocal(scopedKey(STORE,owner),next)){toast(storageError);return false}scopeRaw=JSON.stringify(next);db=next;storageError='';showStatus();if(msg)toast(msg);if(sync||changed){syncState=normalizedSyncMeta(db).pendingRecords.length+normalizedSyncMeta(db).pendingPrefs.length?'未同期データあり':syncState;scheduleSync()}return true
 }
 function makeRecord(kind,date,data,id){return {id:id||(kind==='attendance'?'a:'+date:kind[0]+':'+uid()),kind,date,data,updatedAt:stamp(),deleted:false}}
 function saveRecord(r){const next={...db,records:{...db.records,[r.id]:r}};return commit(next)}
@@ -387,9 +458,9 @@ function exportSelected(form){
  try{download(new Blob([makeXlsx(x.kinds,q)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),selectedExportName(x.kinds,x.range));toast('Excelを出力しました');return true}
  catch(e){const el=$('#export-error');if(el)el.textContent='Excel出力エラー：'+e.message;else toast(e.message);return false}
 }
-function renderSettings(){const p=db.prefs,connected=!!cloud.session;return `<div class="settingsgrid"><div class="settings-title"><h2>設定</h2><button class="mini" data-action="calendar">閉じる</button></div>${settingsGroupStart('input','基本・定型勤務')}<form id="prefsform" class="fields"><label class="field"><span>氏名（Excel出力用・任意）</span><input name="name" value="${esc(p.name)}" maxlength="80" placeholder="氏名"></label><div class="twocol"><label class="field"><span>定型出勤</span><input type="time" name="start" value="${esc(p.start)}" required></label><label class="field"><span>定型退勤</span><input type="time" name="end" value="${esc(p.end)}" required></label></div><label class="field"><span>定型休憩（分）</span><input name="breakMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="${esc(p.breakMin)}" required></label><label class="field"><span>よく使う出発駅</span><input name="homeStation" value="${esc(p.homeStation)}" maxlength="100" placeholder="例：赤羽"></label><button class="btn full" type="submit">設定を保存</button></form></div></details>${paidLeaveSettings()}${travelPresetSettings()}${fareDatabaseSettings()}${designSettings()}${helpSettings()}${distributionGuide()}${settingsGroupStart('cloud','アカウント・クラウド同期',connected?'接続済み':'未ログイン')}<p>未ログインでは端末内保存。同じSupabase環境・同じアカウントで、スマートフォンとPCを自動同期できます。</p>${connected?`<div class="data-note">ログイン中：${esc(cloud.session.user?.email||'接続済み')}<br>${esc(syncState||'同期可能')}</div><div class="buttonstack"><button class="btn" data-action="sync">今すぐ同期</button><button class="btn secondary" data-action="signout">ログアウト</button></div>`:`<form id="cloudform" class="fields"><p class="muted">Gratri Toolsの日々ログ用アカウントでログインしてください。接続先は設定済みです。</p><label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input type="password" name="password" autocomplete="current-password" required></label><div id="clouderr" class="err" aria-live="polite"></div><button class="btn full" type="submit">ログイン・同期開始</button><details class="help-section"><summary>接続先の詳細設定（通常は変更不要）</summary><label class="field"><span>Supabase Project URL</span><input type="url" name="url" value="${esc(cloudFormConfig(cloud).url)}" placeholder="https://xxxxx.supabase.co" required></label><label class="field"><span>公開用キー（publishable / anon）</span><input name="key" value="${esc(cloudFormConfig(cloud).key)}" autocomplete="off" autocapitalize="off" placeholder="公開用キーのみ" required></label></details></form>`}<div class="data-note">勤怠・交通費・経費・有給・主要設定を同期します。ログアウト後はアカウントの記録を画面に表示しません。共有PCでは個人別のOS・ブラウザプロファイルを使用してください。<br><a href="https://github.com/awoipsy0213-svg/hibi-log/blob/main/README.md#クラウド同期の初期設定" target="_blank" rel="noopener noreferrer">クラウド同期の初期設定</a>。会社の許可を得て利用してください。</div></div></details>${settingsGroupStart('app','アプリ情報','v'+APP_RELEASE)}<div class="buttonstack"><button class="btn outline" data-action="share-open">チャット共有・開発用</button><button class="btn secondary" data-action="reload-app">最新版を読み込む</button></div><p class="muted">保存済み記録を消さずに更新します。</p></div></details>${settingsGroupStart('data','端末データ',records().length+'件')}<p>保存件数：${records().length}件</p><div class="buttonstack"><button class="btn secondary" data-action="backup">バックアップを保存</button><button class="btn secondary" data-action="import">バックアップを復元</button></div><div class="data-note">ブラウザのデータ削除やプライベートブラウズの終了などで記録が失われる場合があります。定期的にバックアップしてください。</div></div></details></div>`}
-function render(){lastLeaveRenderDate=today();captureSettingsOpen();applyDesign();const tabs=[['calendar','カレンダー'],['attendance','勤怠'],['travel','交通費'],['expense','経費'],['export','出力']];$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="navbtn ${active===k?'active':''}" data-action="tab" data-tab="${k}" aria-current="${active===k?'page':'false'}">${svg(k)}<span>${l}</span></button>`).join('');app.innerHTML=active==='calendar'?renderCalendar():KINDS.includes(active)?renderList():active==='export'?renderExport():renderSettings();showStatus()}
-function changeTab(tab){active=tab;chosen.clear();search='';onlyIncomplete=false;render();window.scrollTo({top:0,behavior:'instant'})}
+function renderSettings(){const p=db.prefs,connected=!!cloud.session;return `<div class="settingsgrid"><div class="settings-title"><h2>設定</h2><button class="mini" data-action="calendar">閉じる</button></div>${settingsGroupStart('input','基本・定型勤務')}<form id="prefsform" class="fields"><label class="field"><span>氏名（Excel出力用・任意）</span><input name="name" value="${esc(p.name)}" maxlength="80" placeholder="氏名"></label><div class="twocol"><label class="field"><span>定型出勤</span><input type="time" name="start" value="${esc(p.start)}" required></label><label class="field"><span>定型退勤</span><input type="time" name="end" value="${esc(p.end)}" required></label></div><label class="field"><span>定型休憩（分）</span><input name="breakMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="${esc(p.breakMin)}" required></label><label class="field"><span>よく使う出発駅</span><input name="homeStation" value="${esc(p.homeStation)}" maxlength="100" placeholder="例：赤羽"></label><button class="btn full" type="submit">設定を保存</button></form></div></details>${paidLeaveSettings()}${travelPresetSettings()}${fareDatabaseSettings()}${designSettings()}${helpSettings()}${distributionGuide()}${settingsGroupStart('cloud','アカウント・クラウド同期',connected?'接続済み':'未ログイン')}<p>未ログインでは端末内保存。同じSupabase環境・同じアカウントで、スマートフォンとPCを自動同期できます。</p>${connected?`<div class="data-note">ログイン中：${esc(cloud.session.user?.email||'接続済み')}<div class="sync-detail" id="cloud-sync-info" role="status" aria-live="polite">${esc(syncDetails())}</div></div><div class="buttonstack"><button class="btn" data-action="sync">今すぐ同期</button><button class="btn secondary" id="cloud-reauth" data-action="reauth" ${reauthRequired?'':'hidden'}>再ログイン</button><button class="btn secondary" data-action="signout">ログアウト</button></div>`:`<form id="cloudform" class="fields"><p class="muted">Gratri Toolsの日々ログ用アカウントでログインしてください。接続先は設定済みです。</p><label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input type="password" name="password" autocomplete="current-password" required></label><div id="clouderr" class="err" aria-live="polite"></div><button class="btn full" type="submit">ログイン・同期開始</button><details class="help-section"><summary>接続先の詳細設定（通常は変更不要）</summary><label class="field"><span>Supabase Project URL</span><input type="url" name="url" value="${esc(cloudFormConfig(cloud).url)}" placeholder="https://xxxxx.supabase.co" required></label><label class="field"><span>公開用キー（publishable / anon）</span><input name="key" value="${esc(cloudFormConfig(cloud).key)}" autocomplete="off" autocapitalize="off" placeholder="公開用キーのみ" required></label></details></form>`}<button type="button" class="btn secondary full sync-reload" id="cloud-refresh-local" data-action="cloud-refresh-local" ${externalPending?'':'hidden'}>別タブの更新を読み込む</button><div class="data-note">勤怠・交通費・経費・有給・主要設定を同期します。ログアウト後はアカウントの記録を画面に表示しません。共有PCでは個人別のOS・ブラウザプロファイルを使用してください。<br><a href="https://github.com/awoipsy0213-svg/hibi-log/blob/main/README.md#クラウド同期の初期設定" target="_blank" rel="noopener noreferrer">クラウド同期の初期設定</a>。会社の許可を得て利用してください。</div></div></details>${settingsGroupStart('app','アプリ情報','v'+APP_RELEASE)}<div class="buttonstack"><button class="btn outline" data-action="share-open">チャット共有・開発用</button><button class="btn secondary" data-action="reload-app">最新版を読み込む</button></div><p class="muted">保存済み記録を消さずに更新します。</p></div></details>${settingsGroupStart('data','端末データ',records().length+'件')}<p>保存件数：${records().length}件</p><div class="buttonstack"><button class="btn secondary" data-action="backup">バックアップを保存</button><button class="btn secondary" data-action="import">バックアップを復元</button></div><div class="data-note">ブラウザのデータ削除やプライベートブラウズの終了などで記録が失われる場合があります。定期的にバックアップしてください。</div></div></details></div>`}
+function render(){settingsDirty=false;lastLeaveRenderDate=today();captureSettingsOpen();applyDesign();const tabs=[['calendar','カレンダー'],['attendance','勤怠'],['travel','交通費'],['expense','経費'],['export','出力']];$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="navbtn ${active===k?'active':''}" data-action="tab" data-tab="${k}" aria-current="${active===k?'page':'false'}">${svg(k)}<span>${l}</span></button>`).join('');app.innerHTML=active==='calendar'?renderCalendar():KINDS.includes(active)?renderList():active==='export'?renderExport():renderSettings();showStatus()}
+function changeTab(tab){if(active==='settings'&&tab!=='settings'&&settingsDirty&&!confirm('保存していない設定を破棄しますか？'))return;active=tab;settingsDirty=false;chosen.clear();search='';onlyIncomplete=false;if(externalPending&&!dlg.open)scopeFresh(true);render();window.scrollTo({top:0,behavior:'instant'});if(cloud.session)scheduleSync()}
 function changeMonth(delta){const d=dateFrom(month+'-01');d.setMonth(d.getMonth()+delta);month=dateKey(d).slice(0,7);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();selected=month+'-'+pad(Math.min(Number(selected.slice(8)),last));chosen.clear();render()}
 function options(values,val){return values.map(v=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(v)}</option>`).join('')}
 function field(label,name,value='',type='text',extra=''){return `<label class="field"><span>${esc(label)}</span><input name="${name}" type="${type}" value="${esc(value)}" ${extra}></label>`}
@@ -411,10 +482,10 @@ function formValues(form){const o=Object.fromEntries(new FormData(form));if(form
 function editorValues(){const f=$('#editor');if(!f||!editContext)return null;const o=formValues(f),date=o.date;delete o.date;if(editContext.kind==='attendance'){o.breakMin=nval(o.breakMin,0);o.nightBreakMin=nval(o.nightBreakMin,0);if(o.leaveDays!==''&&o.leaveDays!=null)o.leaveDays=Number(o.leaveDays);o.leaveBreakMin=nval(o.leaveBreakMin,0);if(hasPartial(o))o.leaveDays=leaveDaysValue(o);o.earlyMin='';o.overtimeMin=''}if(editContext.kind==='travel'){if(o.unitFare!=='')o.unitFare=Number(o.unitFare);if(isFlatTravel(o))o.trip='片道';}if(editContext.kind==='expense'){if(o.amount!=='')o.amount=Number(o.amount);o.receipt=editContext.receipt}return {date,data:o}}
 function validateRecord(kind,date,d){if(!validDate(date))return '日付を正しく入力してください。';if(kind==='attendance'){if(!WORK_TYPES.includes(d.type))return '勤務区分を確認してください。';const e=partialError(d);if(e)return e;if(d.start&&toMin(d.start)===null||d.end&&toMin(d.end)===null)return '勤務時刻が正しくありません。';if(!Number.isInteger(nval(d.breakMin,0))||nval(d.breakMin,0)<0||nval(d.breakMin,0)>1440)return '休憩時間は0〜1440分で入力してください。';if(!Number.isInteger(nval(d.nightBreakMin,0))||nval(d.nightBreakMin,0)<0||nval(d.nightBreakMin,0)>nval(d.breakMin,0))return '深夜帯休憩は休憩時間以下にしてください。';if(d.start&&d.end&&!NONWORK.has(d.type)&&attendanceCalc(d)===null)return '勤務時間・翌日退勤・休憩時間の組み合わせを確認してください。';if(d.holidayComp&&!['代休支給','給与支給'].includes(d.holidayComp))return '休日の支給区分を確認してください。';if((d.scheduleStart&&toMin(d.scheduleStart)===null)||(d.scheduleEnd&&toMin(d.scheduleEnd)===null))return '所定勤務時間が不正です。';if(d.leaveDays!==''&&d.leaveDays!=null&&![0,.5,1].includes(Number(d.leaveDays)))return '休暇日数は0、0.5、1で入力してください。'}else{const v=kind==='travel'?d.unitFare:d.amount;if(v!==''&&v!=null&&(!Number.isInteger(Number(v))||Number(v)<0||Number(v)>10000000))return '金額は0〜10,000,000円の整数で入力してください。';if(kind==='travel'&&(!TRAVEL_TYPES.includes(d.mode)||!['片道','往復'].includes(d.trip)))return '交通手段と区分を確認してください。';if(kind==='expense'&&!EXPENSE_TYPES.includes(d.category))return '経費区分を確認してください。'}return ''}
 function updateCalc(){const v=editorValues(),el=$('#calculated');if(!v||!el)return;updateEditorLayout(v);if(editContext.kind==='attendance')el.textContent=formatMin(attendanceCalc(v.data));else if(editContext.kind==='travel')el.textContent=travelAmount(v.data)===null?'未入力':yen(travelAmount(v.data))}
-function saveDraft(){const v=editorValues();if(!v||!editContext||!scopeCurrent())return;drafts[editContext.key]={base:editContext.base,date:v.date,values:v.data};try{localStorage.setItem(scopedKey(DRAFTS,owner),JSON.stringify(drafts))}catch(e){/* final record save will report capacity */}}
+function saveDraft(){const v=editorValues();if(!v||!editContext||!scopeCurrent())return;try{const key=scopedKey(DRAFTS,owner),stored=JSON.parse(localStorage.getItem(key)||'{}');if(!stored||typeof stored!=='object'||Array.isArray(stored))throw Error('invalid drafts');drafts={...stored,[editContext.key]:{base:editContext.base,date:v.date,values:v.data}};localStorage.setItem(key,JSON.stringify(drafts))}catch(e){/* final record save will report capacity */}}
 function scheduleDraft(){clearTimeout(draftTimer);draftTimer=setTimeout(saveDraft,200)}
-function clearDraft(key){if(!scopeCurrent())return;delete drafts[key];try{localStorage.setItem(scopedKey(DRAFTS,owner),JSON.stringify(drafts))}catch(e){}}
-function closeDialog(preserve=true){clearTimeout(draftTimer);if(preserve)saveDraft();editContext=null;dlg.close()}
+function clearDraft(key){if(!scopeCurrent())return;try{const k=scopedKey(DRAFTS,owner),stored=JSON.parse(localStorage.getItem(k)||'{}');if(!stored||typeof stored!=='object'||Array.isArray(stored))return;drafts={...stored};delete drafts[key];localStorage.setItem(k,JSON.stringify(drafts))}catch(e){}}
+function closeDialog(preserve=true){clearTimeout(draftTimer);if(preserve)saveDraft();editContext=null;dlg.close();if(externalPending&&!settingsDirty&&!connecting&&!syncing)scopeFresh(true)}
 function editorSave(){const v=editorValues();if(!v)return;const {kind,id,key,base}=editContext;if(kind==='attendance')v.data=normalizeAttendance(v.data);const err=validateRecord(kind,v.date,v.data);if(err){setDialogError(err);return}if(id&&db.records[id]?.updatedAt!==base){setDialogError('別の操作・端末で更新されました。閉じて開き直してください。');return}const newId=kind==='attendance'?'a:'+v.date:id||undefined;if(kind==='attendance'&&newId!==id&&db.records[newId]&&!db.records[newId].deleted){setDialogError('この日の勤怠は登録済みです。既存の記録を編集してください。');return}const r=makeRecord(kind,v.date,v.data,newId);const next={...db,records:{...db.records,[r.id]:r}};if(id&&id!==r.id){next.records[id]={...db.records[id],data:{},deleted:true,updatedAt:stamp()}}if(commit(next)){clearDraft(key);closeDialog(false);selected=v.date;month=v.date.slice(0,7);render()}}
 function fillFields(data){const f=$('#editor');if(!f)return;for(const [k,v] of Object.entries(data)){const el=f.elements[k];if(!el)continue;if(el.type==='checkbox')el.checked=!!v;else el.value=v??''}updateCalc();scheduleDraft()}
 
@@ -430,11 +501,11 @@ function bulkSave(preset=false){const values=preset?{start:db.prefs.start,end:db
 function openRange(){dialogOpen('複数日の定型勤務登録',`<form id="rangeform" class="fields"><p class="muted">設定済みの定型勤務を一括登録します。既存の勤怠は上書きしません。</p>${field('開始日','from',month+'-01','date','required')}${field('終了日','to',selected,'date','required')}<label class="inlinecheck"><input name="weekdays" type="checkbox" checked>土日を除外（祝日は未判定）</label>${projectField('')}<div class="calcbox"><span>勤務時間</span><strong>${esc(db.prefs.start)}–${esc(db.prefs.end)}</strong></div><div id="dialogerr" class="err"></div></form>`,`<button class="btn secondary" data-action="close">中止</button><button class="btn" type="submit" form="rangeform">一括登録</button>`)}
 function rangeSave(){const v=formValues($('#rangeform'));if(!validDate(v.from)||!validDate(v.to)||v.from>v.to){setDialogError('日付範囲を確認してください。');return}const days=Math.round((Date.parse(v.to)-Date.parse(v.from))/86400000)+1;if(days>366){setDialogError('1回の登録は366日以内です。');return}const next={...db,records:{...db.records}};let added=0,skip=0;for(let i=0;i<days;i++){const date=shiftDate(v.from,i),w=dateFrom(date).getDay();if(v.weekdays&&(w===0||w===6))continue;if(next.records['a:'+date]&&!next.records['a:'+date].deleted){skip++;continue}const d={...defaultAttendance(),project:v.project};const err=validateRecord('attendance',date,d);if(err){setDialogError(err);return}const r=makeRecord('attendance',date,d);next.records[r.id]=r;added++}if(!added){setDialogError('新規登録できる日がありません。');return}if(commit(next,`${added}日登録（既存 ${skip}日を保持）`)){closeDialog(false);render()}}
 function download(blob,name){const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000)}
-function saveBackup(){download(new Blob([JSON.stringify({app:'hibi-log',version:VERSION,exportedAt:new Date().toISOString(),prefs:{...db.prefs,travelPresets:travelPresets()},history:getHistory(),records:Object.values(db.records)},null,2)],{type:'application/json'}),`日々ログ_バックアップ_${today()}.json`);toast('バックアップを出力しました')}
+function saveBackup(){if(!scopeFresh(!settingsDirty&&!dlg.open)){toast('別タブの最新データを確認してからバックアップしてください。');return}download(new Blob([JSON.stringify({app:'hibi-log',version:VERSION,exportedAt:new Date().toISOString(),sourceAccount:owner||null,prefs:{...db.prefs,travelPresets:travelPresets()},history:getHistory(),records:Object.values(db.records)},null,2)],{type:'application/json'}),`日々ログ_バックアップ_${today()}.json`);toast('バックアップを出力しました')}
 function cleanText(v,max=1000){return String(v??'').slice(0,max)}
 function cleanRecord(r){if(!r||typeof r!=='object'||!KINDS.includes(r.kind)||!validDate(r.date)||typeof r.id!=='string'||r.id.length>150||!/^[a-z0-9:-]+$/i.test(r.id)||!Number.isFinite(Date.parse(r.updatedAt)))throw Error('記録データの形式が不正です。');if(r.kind==='attendance'&&r.id!=='a:'+r.date)throw Error('勤怠IDが不正です。');const deleted=r.deleted===true;let d={};if(!deleted){const x=r.data||{},def=defaultData(r.kind);for(const k of Object.keys(def)){if(k==='receipt'){if(x.receipt){const p=x.receipt;if(!/^data:(image\/(jpeg|png|webp)|application\/pdf);base64,[A-Za-z0-9+/=]+$/.test(p.data||'')||p.data.length>1000000)throw Error('領収書形式またはサイズが不正です。');d.receipt={name:cleanText(p.name,200),type:cleanText(p.type,60),size:Number(p.size)||0,data:p.data}}else d.receipt=null}else if(k==='nextDay')d[k]=x[k]===true;else if(['breakMin','nightBreakMin','leaveBreakMin'].includes(k))d[k]=nval(x[k],def[k]);else if(['leaveDays','unitFare','amount','earlyMin','overtimeMin'].includes(k))d[k]=x[k]===''||x[k]==null?'':Number(x[k]);else d[k]=cleanText(x[k]??def[k],k==='note'||k==='overtimeReason'?1000:200)}if(r.kind==='attendance'){d.scheduleStart=hText(x.scheduleStart,5);d.scheduleEnd=hText(x.scheduleEnd,5)}if(r.kind==='travel'&&isFlatTravel(d))d.trip='片道';const e=validateRecord(r.kind,r.date,d);if(e)throw Error(`${r.date}：${e}`)}return {id:r.id,kind:r.kind,date:r.date,data:d,deleted,updatedAt:new Date(r.updatedAt).toISOString()}}
 function mergeRecords(local,remote){const merged={...local};for(const r of remote){const prev=merged[r.id];if(!prev||r.updatedAt>prev.updatedAt||r.updatedAt===prev.updatedAt&&r.deleted&&!prev.deleted)merged[r.id]=r}return merged}
-async function importBackup(file){const originalOwner=owner;try{if(file.size>25*1024*1024)throw Error('ファイルが大きすぎます。');const b=JSON.parse(await file.text());if(owner!==originalOwner||!scopeCurrent())throw Error('読み込み中にアカウントが変更されました。');if(b.app!=='hibi-log'||b.version!==VERSION||!Array.isArray(b.records))throw Error('日々ログのバックアップではありません。');const incoming=b.records.map(cleanRecord);if(!confirm(`${incoming.filter(r=>!r.deleted).length}件の記録を統合します。重複は更新日時が新しい方を採用します。削除履歴も反映されます。よろしいですか？`))return;const p={...db.prefs};if(b.prefs){const x=b.prefs;if(toMin(x.start)!==null&&toMin(x.end)!==null&&Number.isInteger(Number(x.breakMin))&&Number(x.breakMin)>=0&&Number(x.breakMin)<=1440){Object.assign(p,{start:x.start,end:x.end,breakMin:Number(x.breakMin)})}p.homeStation=cleanText(x.homeStation??p.homeStation,100);p.name=cleanText(x.name??p.name,80);if(Object.prototype.hasOwnProperty.call(x,'officeRoute')){const route=validOfficeRoute(x.officeRoute);if(x.officeRoute===null||route)p.officeRoute=route}if(x.commuteFares&&typeof x.commuteFares==='object'){p.commuteFares={...p.commuteFares};for(const dest of COMMUTE_DESTS)if(validCommuteFare(x.commuteFares[dest]))p.commuteFares[dest]=Number(x.commuteFares[dest])}if(Array.isArray(x.travelPresets)){p.travelPresets=validatePresetArray(x.travelPresets)}if(x.design&&typeof x.design==='object')p.design=normalizeDesign(x.design);if(Object.prototype.hasOwnProperty.call(x,'paidLeave'))p.paidLeave=normalizePaidLeave(x.paidLeave);if(Object.prototype.hasOwnProperty.call(x,'paidLeavePlan'))p.paidLeavePlan=normalizePaidPlan(x.paidLeavePlan)}const next={...db,prefs:p,history:mergeHistory(db.history,[],b.history),records:mergeRecords(db.records,incoming)};if(commit(next,'バックアップを取り込みました')){bumpClock(db.records);render()}}catch(e){toast('取込失敗：'+e.message)}}
+async function importBackup(file){const originalOwner=owner;try{if(file.size>25*1024*1024)throw Error('ファイルが大きすぎます。');const b=JSON.parse(await file.text());if(owner!==originalOwner||!scopeCurrent())throw Error('読み込み中にアカウントが変更されました。');if(b.app!=='hibi-log'||b.version!==VERSION||!Array.isArray(b.records))throw Error('日々ログのバックアップではありません。');if(b.sourceAccount&&b.sourceAccount!==owner)throw Error('このバックアップは別アカウントのものです。元のアカウントでログインしてください。');if(owner&&!b.sourceAccount&&!confirm('所有者情報のないバックアップです。自分の記録であることを確認しましたか？'))return;const incoming=b.records.map(cleanRecord);if(!confirm(`${incoming.filter(r=>!r.deleted).length}件の記録を統合します。重複は更新日時が新しい方を採用します。削除履歴も反映されます。よろしいですか？`))return;const p={...db.prefs};if(b.prefs){const x=b.prefs;if(toMin(x.start)!==null&&toMin(x.end)!==null&&Number.isInteger(Number(x.breakMin))&&Number(x.breakMin)>=0&&Number(x.breakMin)<=1440){Object.assign(p,{start:x.start,end:x.end,breakMin:Number(x.breakMin)})}p.homeStation=cleanText(x.homeStation??p.homeStation,100);p.name=cleanText(x.name??p.name,80);if(Object.prototype.hasOwnProperty.call(x,'officeRoute')){const route=validOfficeRoute(x.officeRoute);if(x.officeRoute===null||route)p.officeRoute=route}if(x.commuteFares&&typeof x.commuteFares==='object'){p.commuteFares={...p.commuteFares};for(const dest of COMMUTE_DESTS)if(validCommuteFare(x.commuteFares[dest]))p.commuteFares[dest]=Number(x.commuteFares[dest])}if(Array.isArray(x.travelPresets)){p.travelPresets=validatePresetArray(x.travelPresets)}if(x.design&&typeof x.design==='object')p.design=normalizeDesign(x.design);if(Object.prototype.hasOwnProperty.call(x,'paidLeave'))p.paidLeave=normalizePaidLeave(x.paidLeave);if(Object.prototype.hasOwnProperty.call(x,'paidLeavePlan'))p.paidLeavePlan=normalizePaidPlan(x.paidLeavePlan)}const next={...db,prefs:p,history:mergeHistory(db.history,[],b.history),records:mergeRecords(db.records,incoming)};if(commit(next,'バックアップを取り込みました')){bumpClock(db.records);render()}}catch(e){toast('取込失敗：'+e.message)}}
 // Excel export: OOXML workbook and ZIP (uncompressed, no third-party script).
 const encoder=new TextEncoder();
 const CRC_TABLE=Uint32Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
@@ -462,7 +533,7 @@ function makeXlsx(kinds,m){const selectedKinds=KINDS.filter(k=>kinds.includes(k)
 function validCloudUrl(value){const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.pathname!=='/'||u.search||u.hash||!/^([a-z0-9-]+\.)*supabase\.co$/i.test(u.hostname))throw Error('Supabaseの https://xxxxx.supabase.co URLを入力してください。');return u.origin}
 function validatePublicKey(key){if(key.startsWith('sb_publishable_'))return;if(key.startsWith('sb_secret_'))throw Error('秘密キーは使用できません。公開用キーを使用してください。');try{const payload=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));if(payload.role==='anon')return}catch(e){}throw Error('公開用のpublishableまたはanonキーのみ使用できます。')}
 function storeCloud(){if(!writeLocal(CLOUD,cloud))throw Error('接続設定を端末に保存できません。')}
-async function api(path,opts={},cfg=cloud,token=null){const headers={'apikey':cfg.key,...(opts.body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})};const response=await fetch(cfg.url+path,{...opts,headers,cache:'no-store',signal:AbortSignal.timeout(30000)});const raw=await response.text();let out;try{out=raw?JSON.parse(raw):null}catch{out=raw}if(!response.ok){const e=Error(typeof out==='object'?(out?.msg||out?.message||out?.error_description||out?.error||`HTTP ${response.status}`):`HTTP ${response.status}`);e.status=response.status;throw e}return out}
+async function api(path,opts={},cfg=cloud,token=null){const headers={'apikey':cfg.key,...(opts.body?{'Content-Type':'application/json'}:{}),...(token?{Authorization:'Bearer '+token}:{}),...(opts.headers||{})};const response=await fetch(cfg.url+path,{...opts,headers,cache:'no-store',signal:AbortSignal.timeout(30000)});const raw=await response.text();let out;try{out=raw?JSON.parse(raw):null}catch{out=raw}if(!response.ok){const e=Error(typeof out==='object'?(out?.msg||out?.message||out?.error_description||out?.error||`HTTP ${response.status}`):`HTTP ${response.status}`);e.status=response.status;e.code=typeof out==='object'?(out?.error_code||out?.code||out?.error):null;throw e}return out}
 function normalizeSession(s){if(!s?.access_token||!s?.refresh_token||!s?.user?.id)throw Error('ログイン情報が不正です。');return {...s,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600)}}
 function accountKey(cfg,s){return cfg.url+'|'+s.user.id}
 function guestHasData(d,dr){return Object.keys(d.records).length>0||Object.keys(dr).length>0||Object.values(d.history||{}).some(v=>Array.isArray(v)&&v.length)||Object.keys(SYNC_PREF_GROUPS).some(k=>JSON.stringify(prefGroup(d.prefs,k))!==JSON.stringify(prefGroup(emptyDatabase().prefs,k)))}
@@ -472,7 +543,7 @@ function mergeGuest(target,guest){
 }
 function switchScope(bound,next){
  clearTimeout(draftTimer);if(dlg.open)closeDialog(false);
- owner=bound;db=next.db;drafts=next.drafts;clock=0;bumpClock(db.records);bumpPrefClock(db.prefVersions);
+ owner=bound;db=next.db;drafts=next.drafts;scopeRaw=localStorage.getItem(scopedKey(STORE,owner));externalPending=false;settingsDirty=false;retryCount=0;reauthRequired=false;clock=0;bumpClock(db.records);bumpPrefClock(db.prefVersions);
  chosen.clear();search='';onlyIncomplete=false;editContext=null;exportSelection=null;exportPreviewState=null;daySwipe=null;selected=today();month=selected.slice(0,7);active='settings';settingsOpen.clear();settingsOpen.add('cloud')
 }
 let connecting=false;
@@ -482,14 +553,14 @@ async function connectCloud(form){
  try{
   const cfg={url:validCloudUrl(v.url.trim()),key:v.key.trim(),session:null};validatePublicKey(cfg.key);
   const s=normalizeSession(await api('/auth/v1/token?grant_type=password',{method:'POST',body:JSON.stringify({email:v.email.trim(),password:v.password})},cfg));
-  if(!scopeCurrent()||owner!==null)throw Error('別のタブでアカウントが変更されました。');
+  if(!scopeCurrent()||owner!==null||!scopeFresh(false))throw Error('別のタブでアカウントまたは保存データが変更されました。');
   const bound=accountKey(cfg,s);let next=loadScope(bound),move=false;
   if(!confirm('会社が許可したクラウド環境を利用しますか？'))return;
   if(guestHasData(db,drafts)){
    move=confirm('未ログインの記録と主要設定を '+(s.user.email||v.email)+' に移行しますか？ 移行後は未ログイン領域から取り除きます。既存アカウント設定は優先します。');
    if(!move&&!confirm('未ログインの記録を別領域に残し、移行せずログインしますか？'))return
   }
-  if(move){next.db=mergeGuest(next.db,db);next.drafts={...drafts,...next.drafts}}
+  if(move){const merged=mergeGuest(next.db,db);merged.syncMeta=pendingMeta(next.db,merged);next.db=merged;next.drafts={...drafts,...next.drafts}}
   // Store the destination before removing the source.
   if(!writeLocal(scopedKey(STORE,bound),next.db)||!writeLocal(scopedKey(DRAFTS,bound),next.drafts))throw Error('アカウント領域を保存できません。元データは保持しています。');
   const nextCloud={...cfg,session:s};if(!writeLocal(CLOUD,nextCloud))throw Error('ログイン情報を保存できません。元データは保持しています。');
@@ -499,11 +570,28 @@ async function connectCloud(form){
  }catch(e){const el=$('#clouderr');if(el)el.textContent=e.message;else toast('接続エラー：'+e.message)}finally{connecting=false;button.disabled=false}
 }
 async function ensureSession(){
- const s=cloud.session,bound=owner;if(!s||!scopeCurrent()||accountKey(cloud,s)!==bound)throw Error('ログインが必要です。');
- if(s.expires_at>Date.now()/1000+90)return s.access_token;
- const updated=normalizeSession(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh_token})},cloud));
- if(!scopeCurrent()||owner!==bound||accountKey(cloud,updated)!==bound)throw Error('アカウントが一致しません。');
- const cfg={...cloud,session:updated};if(!writeLocal(CLOUD,cfg))throw Error('ログイン情報を保存できません。');cloud=cfg;return updated.access_token
+ const bound=owner;
+ const run=async()=>{
+  if(!scopeCurrent())throw Error('ログインが必要です。');
+  const stored=JSON.parse(localStorage.getItem(CLOUD)||'null'),s=stored?.session;
+  if(!s||accountKey(stored,s)!==bound)throw Error('アカウントが一致しません。');
+  cloud=stored;if(s.expires_at>Date.now()/1000+90)return s.access_token;
+  let updated;
+  try{updated=normalizeSession(await api('/auth/v1/token?grant_type=refresh_token',{method:'POST',body:JSON.stringify({refresh_token:s.refresh_token})},stored))}
+  catch(e){
+   // Another tab may already have rotated the token.
+   const latest=JSON.parse(localStorage.getItem(CLOUD)||'null');
+   if(scopeCurrent()&&sessionOwner(latest)===bound&&latest.session.refresh_token!==s.refresh_token){cloud=latest;return latest.session.access_token}
+   if([400,401,403].includes(e.status))e.reauth=true;throw e
+  }
+  if(!scopeCurrent()||owner!==bound||accountKey(stored,updated)!==bound)throw Error('アカウントが一致しません。');
+  const latest=JSON.parse(localStorage.getItem(CLOUD)||'null');
+  if(sessionOwner(latest)===bound&&latest.session.refresh_token!==s.refresh_token){cloud=latest;return latest.session.access_token}
+  const cfg={...stored,session:updated};if(!writeLocal(CLOUD,cfg))throw Error('ログイン情報を保存できません。');cloud=cfg;return updated.access_token
+ };
+ // Use Web Locks where supported to serialize refresh-token rotation across tabs.
+ if(navigator.locks?.request)return navigator.locks.request('hibi-log-session:'+bound,run);
+ return run()
 }
 function cleanPref(key,p){
  if(!p||typeof p!=='object'||Array.isArray(p))throw Error('同期設定の形式が不正です。');
@@ -518,14 +606,31 @@ function mergeRemotePrefs(current,remote){
  for(const row of remote){const k=row.setting_key,t=prefStamp(row.updated_at);if(!Object.prototype.hasOwnProperty.call(SYNC_PREF_GROUPS,k)||!t)throw Error('同期設定の種類・更新日時が不正です。');if(!next.prefVersions[k]||t>next.prefVersions[k]||t===next.prefVersions[k]&&t===LEGACY_PREF_STAMP){Object.assign(next.prefs,cleanPref(k,row.payload));next.prefVersions[k]=t}}
  return next
 }
-function scheduleSync(){if(!cloud.session||!scopeCurrent())return;if(syncing){syncAgain=true;return}clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),900)}
+function scheduleSync(delay=900){
+ if(!cloud.session||!scopeCurrent()||reauthRequired)return;
+ if(settingsDirty){syncState='設定編集中・同期保留';showStatus();return}
+ if(syncing){syncAgain=true;return}
+ clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncNow(false),delay)
+}
+function retryDelay(n){return Math.min(120000,5000*2**Math.max(0,Math.min(n-1,5)))}
+function retryable(e){return !e.status||e.status===408||e.status===429||e.status>=500}
+function noteSettingsInput(target){if(active==='settings'&&target?.closest?.('form')&&!target.closest('#cloudform')){settingsDirty=true;showStatus()}}
+async function reauthAccount(){
+ if(syncing||connecting){toast('同期処理が終わってから再ログインしてください。');return}
+ if(!cloud.session)return;
+ // Logout only the current device, keeping the account cache for a later login.
+ await signOut();if(!cloud.session)openCloudStatus()
+}
 function recordWins(r,s){return !s||r.updatedAt>s.updatedAt||r.updatedAt===s.updatedAt&&r.deleted&&!s.deleted}
 function syncBatches(rows){const out=[];let batch=[],size=0;for(const row of rows){const n=JSON.stringify(row).length;if(batch.length&&(batch.length>=100||size+n>1500000)){out.push(batch);batch=[];size=0}batch.push(row);size+=n}if(batch.length)out.push(batch);return out}
 async function syncNow(notify=false){
  if(!cloud.session||!scopeCurrent()){if(notify)toast('同期にはログインが必要です。');return}
+ if(reauthRequired){if(notify)toast('再ログインしてください。');return}
+ if(settingsDirty){syncState='設定編集中・同期保留';showStatus();if(notify)toast('設定を保存してから同期してください。');return}
  if(syncing){syncAgain=true;return}
+ if(!scopeFresh(!dlg.open)){if(notify)toast('別タブの更新を読み込んでから同期してください。');return}
  if(!navigator.onLine){syncState='オフライン・端末保存';showStatus();if(notify)toast('オフラインです。オンライン時に再同期します。');return}
- syncing=true;syncAgain=false;showStatus();let ok=false;const bound=owner,cfg=cloud,user=cloud.session.user.id;
+ clearTimeout(syncTimer);syncing=true;syncAgain=false;showStatus();let ok=false,shouldRetry=false;const bound=owner,cfg=cloud,user=cloud.session.user.id;
  const guard=()=>{if(owner!==bound||!scopeCurrent())throw Error('同期中にアカウントが変更されました。')};
  try{
   if(accountKey(cfg,cfg.session)!==db.bound)throw Error('アカウントが一致しません。');
@@ -541,14 +646,32 @@ async function syncNow(notify=false){
   for(const batch of syncBatches(outgoing)){await api('/rest/v1/rpc/merge_work_records',{method:'POST',body:JSON.stringify({p_records:batch})},cfg,token);guard()}
   if(settings.length){await api('/rest/v1/rpc/merge_app_preferences',{method:'POST',body:JSON.stringify({p_app_id:CLOUD_APP,p_settings:settings})},cfg,token);guard()}
   if(outgoing.length)remote=await fetchRecords();if(settings.length)prefs=await fetchPrefs();
+  if(settingsDirty){syncState='設定編集中・同期保留';return}
+  guard();if(!scopeFresh(false))throw Error('別タブのデータが更新されました。');
   const merged=mergeRecords(db.records,remote),next=mergeRemotePrefs({...db,records:merged},prefs);
-  guard();if(!commit(next,'',false,true))throw Error('同期後の端末保存に失敗しました。');bumpClock(merged);bumpPrefClock(next.prefVersions);
-  syncState='同期済 '+new Date().toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});ok=true;if(notify)toast('同期しました');if(!dlg.open&&document.activeElement?.id!=='search'&&!document.activeElement?.closest('form'))render()
- }catch(e){syncState='同期失敗・端末保存';if(e.status===401||e.status===403)syncState='再ログイン・権限確認';if(notify)toast('同期失敗：'+e.message);else console.warn('Synchronization failed:',e.message)}
- finally{syncing=false;showStatus();if(syncAgain&&ok)scheduleSync()}
+  next.syncMeta=confirmedMeta(next,remote,prefs);
+  if(!commit(next,'',false,true))throw Error('同期後の端末保存に失敗しました。');
+  bumpClock(merged);bumpPrefClock(next.prefVersions);
+  const m=next.syncMeta,pending=m.pendingRecords.length+m.pendingPrefs.length;
+  syncState=pending?'未同期データあり':'同期済';retryCount=0;ok=true;
+  if(pending)syncAgain=true;
+  if(notify)toast(pending?'同期を確認中です。未同期データを保持しました。':'同期しました');
+  if(!dlg.open&&!settingsDirty&&document.activeElement?.id!=='search'&&!document.activeElement?.closest?.('form'))render()
+ }catch(e){
+  if(e.reauth||e.status===401||e.status===403){reauthRequired=true;syncState='再ログイン・権限確認'}
+  else{syncState='同期失敗・端末保存';shouldRetry=retryable(e)&&!externalPending}
+  if(notify)toast(reauthRequired?'再ログインまたはアクセス権限を確認してください。':'同期に失敗しました。端末データは保持しています。');
+  else console.warn('Synchronization failed:',e.status||e.name||'error')
+ }finally{
+  syncing=false;showStatus();
+  if(externalPending&&!dlg.open&&!settingsDirty&&!connecting&&scopeFresh(true))scheduleSync();
+  else if(syncAgain&&ok)scheduleSync();
+  else if(shouldRetry&&navigator.onLine&&document.visibilityState==='visible')scheduleSync(retryDelay(++retryCount))
+ }
 }
 async function signOut(){
  if(syncing||connecting){toast('同期・ログイン完了後にログアウトしてください。');return}
+ if(settingsDirty){toast('設定を保存してからログアウトしてください。');return}
  if(!cloud.session||!scopeCurrent()||!confirm('ログアウトします。このアカウントの記録は専用領域に保持します。未同期の記録は次回同じアカウントで同期します。'))return;
  const previous=cloud,nextCloud={...cloud,session:null};let next;try{next=loadScope(null)}catch(e){toast(e.message);return}
  clearTimeout(syncTimer);if(!writeLocal(CLOUD,nextCloud))return;
@@ -945,7 +1068,7 @@ async function updateApp(reload=false){
     if(reg)await reg.update()
   }catch(e){console.warn('Update check failed',e.message)}
   if(reload){
-    if(editContext){saveDraft();toast('編集中の内容を保存してから更新してください');return false}
+    if(editContext||settingsDirty){if(editContext)saveDraft();toast('編集中の内容を保存してから更新してください');return false}
     const u=new URL(location.href);u.searchParams.set('refresh',Date.now().toString());location.replace(u.href)
   }
   return true
@@ -1514,7 +1637,7 @@ function savePaidPlanSettings(form){
  }catch(e){if(err)err.textContent=e.message;else toast(e.message);return false}
 }
 function resetPaidGrantInputs(){
- const f=$('#paidplanform');if(f)PAID_GRANT_DEFAULT.forEach((n,i)=>{f.elements['grant'+i].value=String(n)})
+ const f=$('#paidplanform');if(f){PAID_GRANT_DEFAULT.forEach((n,i)=>{f.elements['grant'+i].value=String(n)});settingsDirty=true;showStatus()}
 }
 function attendanceMetrics(){
  const v=attendanceMonthStats(month),config=v.config,used=paidLeaveUsageText(v.used,config),remain=!config?'未設定':v.balance===null?'要確認':leaveDayText(v.balance);
@@ -1538,14 +1661,24 @@ case 'reverse-route':{const f=$('#editor'),from=f.elements.from.value,to=f.eleme
 case 'fare-search':{const v=editorValues();if(!v?.data.from||!v?.data.to){setDialogError('出発地と到着地を入力してください。');break}const q=`${v.data.from} ${v.data.to} 電車 大人 普通きっぷ 運賃 ${v.date}`;window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');break}
 case 'receipt-pick':$('#receiptfile').click();break;case 'receipt-camera':$('#receiptcamera').click();break;case 'receipt-remove':editContext.receipt=null;renderReceipt();scheduleDraft();break;case 'receipt-download':{const r=editContext?.receipt;if(r){const b=await(await fetch(r.data)).blob();download(b,r.name)}break}
 case 'bulk-edit':if(chosen.size)openBulk();break;case 'bulk-preset':if(chosen.size&&confirm(`${chosen.size}件を定型勤務に変更しますか？`))bulkSave(true);break;case 'bulk-delete':if(chosen.size&&confirm(`${chosen.size}件を削除しますか？`)){const next={...db,records:{...db.records}};let n=0;for(const id of chosen){const r=next.records[id];if(r&&!r.deleted){next.records[id]={...r,data:{},deleted:true,updatedAt:stamp()};n++}}if(commit(next,`${n}件削除しました`)){chosen.clear();render()}}break;case 'clear-selection':chosen.clear();$('#listbody').innerHTML=renderListBody();break;case 'range-work':openRange();break;
-case 'share-open':openShare();break;case 'share-settlement':openShare('settlement');break;case 'share-mode':setShareMode(b.dataset.mode);break;case 'reload-app':await updateApp(true);break;case 'copy-settlement':await copyReport(true,settlementText());break;case 'copy-report':await copyReport(true);break;case 'copy-summary':await copyReport(false);break;case 'copy-report-fallback':await copyReport(true,$('#reporttext')?.value??'');break;case 'export-preview-open':openExportPreview();break;case 'export-preview-sheet':selectExportPreviewSheet(Number(b.dataset.index));break;case 'export-preview-page':moveExportPreviewPage(Number(b.dataset.delta));break;case 'copy-app-link':await copyAppLink();break;case 'paid-grants-default':resetPaidGrantInputs();break;case 'preset-settings-open':openPresetSettings();break;case 'export-range':exportPreset(b.dataset.range);break;case 'export-pick':exportPick(b.dataset.pick);break;case 'backup':saveBackup();break;case 'import':$('#importfile').click();break;case 'sync':await syncNow(true);break;case 'signout':await signOut();break;
+case 'share-open':openShare();break;case 'share-settlement':openShare('settlement');break;case 'share-mode':setShareMode(b.dataset.mode);break;case 'reload-app':await updateApp(true);break;case 'copy-settlement':await copyReport(true,settlementText());break;case 'copy-report':await copyReport(true);break;case 'copy-summary':await copyReport(false);break;case 'copy-report-fallback':await copyReport(true,$('#reporttext')?.value??'');break;case 'export-preview-open':openExportPreview();break;case 'export-preview-sheet':selectExportPreviewSheet(Number(b.dataset.index));break;case 'export-preview-page':moveExportPreviewPage(Number(b.dataset.delta));break;case 'copy-app-link':await copyAppLink();break;case 'paid-grants-default':resetPaidGrantInputs();break;case 'preset-settings-open':openPresetSettings();break;case 'export-range':exportPreset(b.dataset.range);break;case 'export-pick':exportPick(b.dataset.pick);break;case 'backup':saveBackup();break;case 'import':$('#importfile').click();break;case 'cloud-status':openCloudStatus();break;case 'cloud-refresh-local':refreshLocalView();break;case 'reauth':await reauthAccount();break;case 'sync':await syncNow(true);break;case 'signout':await signOut();break;
 }}catch(err){if(dlg.open)setDialogError(err.message);else toast(err.message)}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!['editor','copyform','bulkform','rangeform','prefsform','cloudform','batchform','travelpresetsform','designform','exportform','fare-db-form','fare-import-form','paidleaveform','paidplanform'].includes(f.id))return;e.preventDefault();if(f.id==='paidleaveform'){savePaidLeaveSettings(f);return}if(f.id==='paidplanform'){savePaidPlanSettings(f);return}if(f.id==='fare-db-form'){await saveFareSettings(f);return}if(f.id==='fare-import-form'){await importFareFiles(f);return}if(f.id==='exportform')exportSelected(f);if(f.id==='travelpresetsform')saveTravelPresets(f);if(f.id==='designform')saveDesign(f);if(f.id==='batchform')saveBatch(f);if(f.id==='editor')editorSave();if(f.id==='copyform')saveDateCopy();if(f.id==='bulkform')bulkSave();if(f.id==='rangeform')rangeSave();if(f.id==='prefsform'){const v=formValues(f),p={...db.prefs,name:v.name.trim(),start:v.start,end:v.end,breakMin:Number(v.breakMin),homeStation:v.homeStation.trim()};const d={...defaultAttendance(),start:p.start,end:p.end,breakMin:p.breakMin,nextDay:toMin(p.end)<=toMin(p.start)};const err=validateRecord('attendance',today(),d);if(err){toast(err);return}const rec=freezeLegacySchedules(p);if(commit({...db,prefs:p,records:rec},'設定を保存しました',rec!==db.records))render()}if(f.id==='cloudform')await connectCloud(f)});
-document.addEventListener('input',e=>{if(e.target.closest('#exportform')){updateExportPreview();return}if(e.target.id==='travel-history-search'){refreshTravelSearch(true);return}if(e.target.id==='search'){search=e.target.value;$('#listbody').innerHTML=renderListBody();return}if(e.target.closest('#editor')){if(editContext.kind==='travel'&&e.target.name==='unitFare')resetTicketInput(true);if(editContext.kind==='travel'&&e.target.name==='date'){if(editContext.ticketAuto)$('#editor').elements.unitFare.value='';resetTicketInput(false)}if(editContext.kind==='travel'&&['from','to','mode','vendor','location','route'].includes(e.target.name)){const f=$('#editor');resetTicketInput(false);f.elements.unitFare.value='';if(e.target.name==='mode'&&isFlatTravel({mode:f.elements.mode.value}))f.elements.trip.value='片道'}if(['start','end'].includes(e.target.name)&&editContext.kind==='attendance'){const f=$('#editor');if(f.elements.start.value&&f.elements.end.value)f.elements.nextDay.checked=toMin(f.elements.end.value)<toMin(f.elements.start.value)}updateCalc();scheduleDraft()}});
-document.addEventListener('change',async e=>{const el=e.target;if(el.closest('#exportform')){updateExportPreview();return}if(el.id==='copy-source-pick'){if(el.value){$('#copyform').elements.source.value=el.value;refreshCopyKinds(true)}el.value='';return}if(el.closest('#copyform')&&['source','target'].includes(el.name)){refreshCopyKinds(el.name==='source');return}if(el.id==='travel-history-kind'){refreshTravelSearch(true);return}if(el.closest('#travelpresetsform')&&updatePresetFields(el))return;if(el.closest('#batchform')){if(el.name==='mode'){const {mode,route}=batchChoice($('#batchform'));$('#batchdays').innerHTML=batchDaysHTML(mode,route)}batchCount();return}if(el.dataset.pickTarget){pickHistoryValue(el);return}if(el.id==='travel-history-select'){if(el.value!=='')selectTravelHistory(Number(el.value));el.value='';return}if(el.id==='onlyIncomplete'){onlyIncomplete=el.checked;$('#listbody').innerHTML=renderListBody()}if(el.id==='selectall'){for(const r of filteredRows())el.checked?chosen.add(r.id):chosen.delete(r.id);$('#listbody').innerHTML=renderListBody()}if(el.classList.contains('rowcheck')){el.checked?chosen.add(el.dataset.id):chosen.delete(el.dataset.id);$('#listbody').innerHTML=renderListBody()}if(el.id==='importfile'&&el.files[0]){const f=el.files[0];el.value='';await importBackup(f)}if(['receiptfile','receiptcamera'].includes(el.id)&&el.files[0]&&editContext){const context=editContext,file=el.files[0];el.value='';try{const r=await receiptData(file);if(editContext!==context)return;editContext.receipt=r;renderReceipt();scheduleDraft();setDialogError('')}catch(e){if(editContext===context)setDialogError(e.message)}}});
-dlg.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});window.addEventListener('online',()=>scheduleSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(editContext)saveDraft()}else if(cloud.session)scheduleSync()});
+document.addEventListener('input',e=>{noteSettingsInput(e.target);if(e.target.closest('#exportform')){updateExportPreview();return}if(e.target.id==='travel-history-search'){refreshTravelSearch(true);return}if(e.target.id==='search'){search=e.target.value;$('#listbody').innerHTML=renderListBody();return}if(e.target.closest('#editor')){if(editContext.kind==='travel'&&e.target.name==='unitFare')resetTicketInput(true);if(editContext.kind==='travel'&&e.target.name==='date'){if(editContext.ticketAuto)$('#editor').elements.unitFare.value='';resetTicketInput(false)}if(editContext.kind==='travel'&&['from','to','mode','vendor','location','route'].includes(e.target.name)){const f=$('#editor');resetTicketInput(false);f.elements.unitFare.value='';if(e.target.name==='mode'&&isFlatTravel({mode:f.elements.mode.value}))f.elements.trip.value='片道'}if(['start','end'].includes(e.target.name)&&editContext.kind==='attendance'){const f=$('#editor');if(f.elements.start.value&&f.elements.end.value)f.elements.nextDay.checked=toMin(f.elements.end.value)<toMin(f.elements.start.value)}updateCalc();scheduleDraft()}});
+document.addEventListener('change',async e=>{const el=e.target;noteSettingsInput(el);if(el.closest('#exportform')){updateExportPreview();return}if(el.id==='copy-source-pick'){if(el.value){$('#copyform').elements.source.value=el.value;refreshCopyKinds(true)}el.value='';return}if(el.closest('#copyform')&&['source','target'].includes(el.name)){refreshCopyKinds(el.name==='source');return}if(el.id==='travel-history-kind'){refreshTravelSearch(true);return}if(el.closest('#travelpresetsform')&&updatePresetFields(el))return;if(el.closest('#batchform')){if(el.name==='mode'){const {mode,route}=batchChoice($('#batchform'));$('#batchdays').innerHTML=batchDaysHTML(mode,route)}batchCount();return}if(el.dataset.pickTarget){pickHistoryValue(el);return}if(el.id==='travel-history-select'){if(el.value!=='')selectTravelHistory(Number(el.value));el.value='';return}if(el.id==='onlyIncomplete'){onlyIncomplete=el.checked;$('#listbody').innerHTML=renderListBody()}if(el.id==='selectall'){for(const r of filteredRows())el.checked?chosen.add(r.id):chosen.delete(r.id);$('#listbody').innerHTML=renderListBody()}if(el.classList.contains('rowcheck')){el.checked?chosen.add(el.dataset.id):chosen.delete(el.dataset.id);$('#listbody').innerHTML=renderListBody()}if(el.id==='importfile'&&el.files[0]){const f=el.files[0];el.value='';await importBackup(f)}if(['receiptfile','receiptcamera'].includes(el.id)&&el.files[0]&&editContext){const context=editContext,file=el.files[0];el.value='';try{const r=await receiptData(file);if(editContext!==context)return;editContext.receipt=r;renderReceipt();scheduleDraft();setDialogError('')}catch(e){if(editContext===context)setDialogError(e.message)}}});
+dlg.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});window.addEventListener('online',()=>{retryCount=0;showStatus();scheduleSync()});window.addEventListener('offline',()=>{clearTimeout(syncTimer);showStatus()});document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(editContext)saveDraft()}else{if(externalPending&&!syncing&&!dlg.open&&!settingsDirty)scopeFresh(true);if(cloud.session)scheduleSync()}});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(e=>console.warn('Offline cache unavailable',e.message));window.addEventListener('pageshow',()=>updateApp());window.addEventListener('online',()=>updateApp());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateApp()})}
-render();window.addEventListener('pageshow',refreshPaidDay);document.addEventListener('visibilitychange',refreshPaidDay);setInterval(refreshPaidDay,60000);void initFareDatabase();window.addEventListener('online',()=>void refreshFaresWhenDue());window.addEventListener('pageshow',()=>void refreshFaresWhenDue());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()});setInterval(()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()},60*60*1000);if(cloud.session)scheduleSync();setInterval(()=>{if(document.visibilityState==='visible'&&!dlg.open&&cloud.session)scheduleSync()},60000);window.addEventListener('storage',e=>{if(e.key!==CLOUD&&e.key!==null)return;const next=readLocal(CLOUD,{url:'',key:'',session:null});if(sessionOwner(next)!==owner){scopeInvalidated=true;clearTimeout(syncTimer);location.reload()}else if(!syncing)cloud=next});window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',()=>{if(normalizeDesign(db.prefs.design).theme==='system')applyDesign()});
+render();window.addEventListener('pageshow',refreshPaidDay);document.addEventListener('visibilitychange',refreshPaidDay);setInterval(refreshPaidDay,60000);void initFareDatabase();window.addEventListener('online',()=>void refreshFaresWhenDue());window.addEventListener('pageshow',()=>void refreshFaresWhenDue());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()});setInterval(()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()},60*60*1000);if(cloud.session)scheduleSync();setInterval(()=>{if(document.visibilityState==='visible'&&!dlg.open&&cloud.session)scheduleSync()},60000);window.addEventListener('storage',e=>{
+ if(e.key===CLOUD||e.key===null){
+  const next=readLocal(CLOUD,{url:'',key:'',session:null});
+  if(sessionOwner(next)!==owner){scopeInvalidated=true;clearTimeout(syncTimer);location.reload();return}
+  if(!syncing)cloud=next
+ }
+ if(e.key===scopedKey(STORE,owner)||e.key===null){
+  if(syncing||connecting||dlg.open||settingsDirty){externalPending=true;showStatus()}
+  else if(scopeFresh(true))showStatus()
+ }
+});window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',()=>{if(normalizeDesign(db.prefs.design).theme==='system')applyDesign()});
 </script>
 </body>
 </html>
