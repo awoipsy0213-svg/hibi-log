@@ -146,14 +146,16 @@
 :root[data-theme="dark"] .calgrid .day.future:not(.selected):hover{background:var(--surface)}
 @media(max-width:700px){.calendar-layout .calgrid{gap:2px}.calgrid .day:not(.blank){border-radius:7px}.calgrid .day.today:not(.selected)::before,.calgrid .day.today.selected::before{border-radius:5px 5px 35% 35%}}
 @media(prefers-reduced-motion:reduce){.calgrid .day:not(.blank){transition:none}.calgrid .day:not(.blank):active{transform:none}}
+
+.fare-db-status{display:grid;gap:5px;margin:5px 0}.fare-db-row{border:1px solid var(--line);border-radius:8px;padding:6px 8px;display:flex;justify-content:space-between;align-items:center;gap:7px;font-size:12px}.fare-db-row small{display:block;color:var(--muted);font-size:11px;margin-top:2px;overflow-wrap:anywhere}.fare-db-row>span:first-child{min-width:0}.fare-db-row strong{white-space:nowrap}.fare-db-message{font-size:11px;color:var(--muted);line-height:1.5;margin:3px 0;overflow-wrap:anywhere}.fare-db-result{padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:var(--travel-tint);color:var(--ink);font-size:12px;line-height:1.4}.fare-db-result .pills{margin:3px 0}.fare-db-result .pill{white-space:normal;text-align:left;min-height:36px}.fare-db-result small{display:block;font-size:10px;color:var(--muted)}.fare-db-link{font-size:11px;text-decoration:underline}.fare-db-files input[type=file]{max-width:100%;font-size:12px}.fare-db-key{font-size:12px}.fare-db-status .btn{font-size:12px}.fare-db-warning{color:var(--muted);font-size:11px;line-height:1.5}
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.13.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.14.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
 <script>
 'use strict';
-const APP_RELEASE='1.13.0';
+const APP_RELEASE='1.14.0';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
@@ -342,7 +344,7 @@ function exportSelected(form){
  try{download(new Blob([makeXlsx(x.kinds,q)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),selectedExportName(x.kinds,x.range));toast('Excelを出力しました');return true}
  catch(e){const el=$('#export-error');if(el)el.textContent='Excel出力エラー：'+e.message;else toast(e.message);return false}
 }
-function renderSettings(){const p=db.prefs,connected=!!cloud.session;return `<div class="settingsgrid"><div class="settings-title"><h2>設定</h2><button class="mini" data-action="calendar">閉じる</button></div>${settingsGroupStart('input','基本・定型勤務')}<form id="prefsform" class="fields"><label class="field"><span>氏名（Excel出力用・任意）</span><input name="name" value="${esc(p.name)}" maxlength="80" placeholder="氏名"></label><div class="twocol"><label class="field"><span>定型出勤</span><input type="time" name="start" value="${esc(p.start)}" required></label><label class="field"><span>定型退勤</span><input type="time" name="end" value="${esc(p.end)}" required></label></div><label class="field"><span>定型休憩（分）</span><input name="breakMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="${esc(p.breakMin)}" required></label><label class="field"><span>よく使う出発駅</span><input name="homeStation" value="${esc(p.homeStation)}" maxlength="100" placeholder="例：赤羽"></label><button class="btn full" type="submit">設定を保存</button></form></div></details>${travelPresetSettings()}${designSettings()}${helpSettings()}${distributionGuide()}${settingsGroupStart('cloud','クラウド同期（任意）',connected?'接続済み':'未設定')}<p>初期状態では、この端末のブラウザ内に保存されます。自動同期には会社が許可したSupabase環境の設定が必要です。</p>${connected?`<div class="data-note">ログイン中：${esc(cloud.session.user?.email||'接続済み')}<br>${esc(syncState||'同期可能')}</div><div class="buttonstack"><button class="btn" data-action="sync">今すぐ同期</button><button class="btn secondary" data-action="signout">ログアウト</button></div>`:`<form id="cloudform" class="fields"><label class="field"><span>Supabase Project URL</span><input type="url" name="url" value="${esc(cloud.url||'')}" placeholder="https://xxxxx.supabase.co" required></label><label class="field"><span>公開用キー（publishable / anon）</span><input name="key" value="${esc(cloud.key||'')}" autocomplete="off" autocapitalize="off" placeholder="公開用キーのみ" required></label><label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input type="password" name="password" autocomplete="current-password" required></label><div id="clouderr" class="err" aria-live="polite"></div><button class="btn full" type="submit">ログイン・同期開始</button></form>`}<div class="data-note">設定手順は同梱のREADMEを確認してください。未設定時も全機能を利用できますが、端末間のデータは自動同期されません。クラウド側の領収書は保存容量に注意してください。</div></div></details>${settingsGroupStart('app','アプリ情報','v'+APP_RELEASE)}<div class="buttonstack"><button class="btn outline" data-action="share-open">チャット共有・開発用</button><button class="btn secondary" data-action="reload-app">最新版を読み込む</button></div><p class="muted">保存済み記録を消さずに更新します。</p></div></details>${settingsGroupStart('data','端末データ',records().length+'件')}<p>保存件数：${records().length}件</p><div class="buttonstack"><button class="btn secondary" data-action="backup">バックアップを保存</button><button class="btn secondary" data-action="import">バックアップを復元</button></div><div class="data-note">ブラウザのデータ削除やプライベートブラウズの終了などで記録が失われる場合があります。定期的にバックアップしてください。</div></div></details></div>`}
+function renderSettings(){const p=db.prefs,connected=!!cloud.session;return `<div class="settingsgrid"><div class="settings-title"><h2>設定</h2><button class="mini" data-action="calendar">閉じる</button></div>${settingsGroupStart('input','基本・定型勤務')}<form id="prefsform" class="fields"><label class="field"><span>氏名（Excel出力用・任意）</span><input name="name" value="${esc(p.name)}" maxlength="80" placeholder="氏名"></label><div class="twocol"><label class="field"><span>定型出勤</span><input type="time" name="start" value="${esc(p.start)}" required></label><label class="field"><span>定型退勤</span><input type="time" name="end" value="${esc(p.end)}" required></label></div><label class="field"><span>定型休憩（分）</span><input name="breakMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="${esc(p.breakMin)}" required></label><label class="field"><span>よく使う出発駅</span><input name="homeStation" value="${esc(p.homeStation)}" maxlength="100" placeholder="例：赤羽"></label><button class="btn full" type="submit">設定を保存</button></form></div></details>${travelPresetSettings()}${fareDatabaseSettings()}${designSettings()}${helpSettings()}${distributionGuide()}${settingsGroupStart('cloud','クラウド同期（任意）',connected?'接続済み':'未設定')}<p>初期状態では、この端末のブラウザ内に保存されます。自動同期には会社が許可したSupabase環境の設定が必要です。</p>${connected?`<div class="data-note">ログイン中：${esc(cloud.session.user?.email||'接続済み')}<br>${esc(syncState||'同期可能')}</div><div class="buttonstack"><button class="btn" data-action="sync">今すぐ同期</button><button class="btn secondary" data-action="signout">ログアウト</button></div>`:`<form id="cloudform" class="fields"><label class="field"><span>Supabase Project URL</span><input type="url" name="url" value="${esc(cloud.url||'')}" placeholder="https://xxxxx.supabase.co" required></label><label class="field"><span>公開用キー（publishable / anon）</span><input name="key" value="${esc(cloud.key||'')}" autocomplete="off" autocapitalize="off" placeholder="公開用キーのみ" required></label><label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input type="password" name="password" autocomplete="current-password" required></label><div id="clouderr" class="err" aria-live="polite"></div><button class="btn full" type="submit">ログイン・同期開始</button></form>`}<div class="data-note">設定手順は同梱のREADMEを確認してください。未設定時も全機能を利用できますが、端末間のデータは自動同期されません。クラウド側の領収書は保存容量に注意してください。</div></div></details>${settingsGroupStart('app','アプリ情報','v'+APP_RELEASE)}<div class="buttonstack"><button class="btn outline" data-action="share-open">チャット共有・開発用</button><button class="btn secondary" data-action="reload-app">最新版を読み込む</button></div><p class="muted">保存済み記録を消さずに更新します。</p></div></details>${settingsGroupStart('data','端末データ',records().length+'件')}<p>保存件数：${records().length}件</p><div class="buttonstack"><button class="btn secondary" data-action="backup">バックアップを保存</button><button class="btn secondary" data-action="import">バックアップを復元</button></div><div class="data-note">ブラウザのデータ削除やプライベートブラウズの終了などで記録が失われる場合があります。定期的にバックアップしてください。</div></div></details></div>`}
 function render(){captureSettingsOpen();applyDesign();const tabs=[['calendar','カレンダー'],['attendance','勤怠'],['travel','交通費'],['expense','経費'],['export','出力']];$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="navbtn ${active===k?'active':''}" data-action="tab" data-tab="${k}" aria-current="${active===k?'page':'false'}">${svg(k)}<span>${l}</span></button>`).join('');app.innerHTML=active==='calendar'?renderCalendar():KINDS.includes(active)?renderList():active==='export'?renderExport():renderSettings();showStatus()}
 function changeTab(tab){active=tab;chosen.clear();search='';onlyIncomplete=false;render();window.scrollTo({top:0,behavior:'instant'})}
 function changeMonth(delta){const d=dateFrom(month+'-01');d.setMonth(d.getMonth()+delta);month=dateKey(d).slice(0,7);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();selected=month+'-'+pad(Math.min(Number(selected.slice(8)),last));chosen.clear();render()}
@@ -547,7 +549,7 @@ function travelHistoryUI(h){
 }
 function travelEditor(d,h){
   const flat=isFlatTravel(d);
-  return `${selectField('交通費の種類','mode',TRAVEL_TYPES,d.mode)}${travelHistoryUI(h)}${projectField(d.project)}<div id="rail-fields" class="fields ${flat?'hidden':''}">${historyField('出発駅・出発地','from',d.from,'maxlength="160" placeholder="出発地"')}${historyField('到着駅・到着地','to',d.to,'maxlength="160" placeholder="到着地"')}${selectField('区分','trip',['片道','往復'],d.trip)}<div class="pills"><button class="pill" type="button" data-action="reverse-route">出発・到着を入替</button><button class="pill" type="button" data-action="fare-search">運賃を外部検索</button></div></div><div id="flat-fields" class="fields ${flat?'':'hidden'}">${historyField('名称（駐車場・給油所・レンタカー等）','vendor',d.vendor,'maxlength="200" placeholder="例：駐車場名・ガソリンスタンド"')}${historyField('場所・地域','location',d.location,'maxlength="160" placeholder="例：赤羽"')}</div><label class="field"><span id="fare-label">${flat?'支払金額（円）':'片道金額（円）'}</span><input name="unitFare" type="number" inputmode="numeric" min="0" max="10000000" step="1" value="${esc(d.unitFare??'')}" placeholder="未入力可"></label><div id="fare-hints"></div><div class="calcbox"><span>精算金額</span><strong id="calculated">${travelAmount(d)===null?'未入力':yen(travelAmount(d))}</strong></div><details class="details"><summary>経路・備考</summary><div class="fields">${historyField('経由駅・路線（任意）','route',d.route,'maxlength="200"')}${textArea('備考（任意）','note',d.note)}</div></details>`
+  return `${selectField('交通費の種類','mode',TRAVEL_TYPES,d.mode)}${travelHistoryUI(h)}${projectField(d.project)}<div id="rail-fields" class="fields ${flat?'hidden':''}">${historyField('出発駅・出発地','from',d.from,'maxlength="160" placeholder="出発地"')}${historyField('到着駅・到着地','to',d.to,'maxlength="160" placeholder="到着地"')}${selectField('区分','trip',['片道','往復'],d.trip)}<div class="pills"><button class="pill" type="button" data-action="reverse-route">出発・到着を入替</button><button class="pill" type="button" data-action="fare-search">きっぷ運賃を外部検索</button></div></div><div id="flat-fields" class="fields ${flat?'':'hidden'}">${historyField('名称（駐車場・給油所・レンタカー等）','vendor',d.vendor,'maxlength="200" placeholder="例：駐車場名・ガソリンスタンド"')}${historyField('場所・地域','location',d.location,'maxlength="160" placeholder="例：赤羽"')}</div><label class="field"><span id="fare-label">${flat?'支払金額（円）':'片道金額（円）'}</span><input name="unitFare" type="number" inputmode="numeric" min="0" max="10000000" step="1" value="${esc(d.unitFare??'')}" placeholder="未入力可"></label><div id="fare-hints"></div><div class="calcbox"><span>精算金額</span><strong id="calculated">${travelAmount(d)===null?'未入力':yen(travelAmount(d))}</strong></div><details class="details"><summary>経路・備考</summary><div class="fields">${historyField('経由駅・路線（任意）','route',d.route,'maxlength="200"')}${textArea('備考（任意）','note',d.note)}</div></details>`
 }
 function updateEditorLayout(v){
   const d=v.data;if(editContext.kind==='attendance'){
@@ -565,12 +567,12 @@ function updateEditorLayout(v){
     const label=$('#fare-label');if(label)label.textContent=flat?'支払金額（円）':'片道金額（円）';fareHints(d)
   }
 }
-function selectTravelHistory(i){const d=editContext?.travelHistory?.[i];if(!d)return;fillFields({...d,note:''});const fold=$('#travel-history-fold');if(fold)fold.open=false;toast(isFlatTravel(d)?'履歴を入力しました。今回の支払額を確認してください。':'履歴を入力しました。運賃を確認してください。')}
+function selectTravelHistory(i){const d=editContext?.travelHistory?.[i];if(!d)return;resetTicketInput(false);fillFields({...d,note:''});const fold=$('#travel-history-fold');if(fold)fold.open=false;toast(isFlatTravel(d)?'履歴を入力しました。今回の支払額を確認してください。':'履歴を入力しました。運賃を確認してください。')}
 function pickHistoryValue(el){
   const f=el.closest('form'),k=el.dataset.pickTarget,v=el.value;if(!f||!v||!f.elements[k])return;
   f.elements[k].value=v;el.value='';
   if(f.id==='editor'&&editContext){
-    if(editContext.kind==='travel'&&['from','to','vendor','location','route'].includes(k))f.elements.unitFare.value='';
+    if(editContext.kind==='travel'&&['from','to','vendor','location','route'].includes(k)){f.elements.unitFare.value='';resetTicketInput(false)}
     updateCalc();scheduleDraft()
   }
 }
@@ -706,9 +708,24 @@ function fareCandidates(data,history){
   return [...new Set(history.filter(d=>d.mode==='電車'&&d.from===from&&d.to===to&&(!route||route===d.route)&&d.unitFare!==''&&Number.isInteger(Number(d.unitFare))).map(d=>Number(d.unitFare)))].sort((a,b)=>a-b)
 }
 function fareHints(d){
-  const box=$('#fare-hints');if(!box)return;
-  const fares=fareCandidates(d,editContext?.travelHistory||[]);
-  box.innerHTML=fares.length&&d.unitFare===''?`<div class="muted">過去の同区間の片道運賃（現在の運賃は要確認）</div><div class="pills">${fares.map(n=>`<button class="pill" type="button" data-action="fare-history" data-fare="${n}">${yen(n)}</button>`).join('')}</div>`:''
+ const box=$('#fare-hints');if(!box)return;
+ const f=$('#editor'),date=f?.elements.date?.value||selected,rows=findTicketFares(d,date),prior=fareCandidates(d,editContext?.travelHistory||[]);
+ if(editContext)editContext.ticketCandidates=rows;
+ if(d.mode!=='電車'||!d.from||!d.to){box.innerHTML='';return}
+ const auto=uniqueAutoTicket(rows);
+ if(f&&editContext&&!editContext.id&&d.unitFare===''&&!editContext.ticketManualBlank&&auto){
+  f.elements.unitFare.value=String(auto.amount);editContext.ticketAuto={amount:auto.amount,retrievedAt:auto.retrievedAt,provider:auto.provider,from:d.from,to:d.to,date};
+  d.unitFare=auto.amount;scheduleDraft()
+ }
+ const autoInfo=editContext?.ticketAuto;
+ const currentAuto=autoInfo&&autoInfo.amount===Number(d.unitFare)&&autoInfo.from===d.from&&autoInfo.to===d.to&&autoInfo.date===date;
+ let out='';
+ if(currentAuto){out=`<div class="fare-db-result">公式きっぷ運賃：${yen(autoInfo.amount)}<small>${esc(providerInfo(autoInfo.provider)?.label||'ODPT')}・取得 ${esc(new Date(autoInfo.retrievedAt).toLocaleDateString('ja-JP'))}（実際の経路を確認）</small></div>`}
+ else if(rows.length){
+  out=`<details class="details"><summary>公式きっぷ運賃の候補（${rows.length}件）</summary><div class="fare-db-result"><small>実際の経路・利用日の運賃を確認してください。古いデータ・手動取込・経路不明の候補は自動入力しません。</small><div class="pills">${rows.slice(0,30).map((r,i)=>`<button class="pill" type="button" data-action="ticket-fare" data-index="${i}">${yen(r.amount)} ${esc(ticketRouteLabel(r))}<small>取得／取込 ${esc(new Date(r.retrievedAt).toLocaleDateString('ja-JP'))}${r.safe?'':'・要確認'}</small></button>`).join('')}</div>${rows.length>30?'<small>候補が多いため先頭30件のみ表示。経路を確認して手入力してください。</small>':''}</div></details>`
+ }else if(d.unitFare===''){out=`<div class="fare-db-message">${fareSnapshots.length?'公式データに直通の一致区間なし。乗継割引・未収録区間は要確認。':'公式運賃未取得。設定 → 運賃データベースで取得できます。'}</div>`}
+ if(prior.length&&d.unitFare==='')out+=`<div class="muted">過去の同区間の金額（きっぷ運賃か要確認）</div><div class="pills">${prior.map(n=>`<button class="pill" type="button" data-action="fare-history" data-fare="${n}">${yen(n)}</button>`).join('')}</div>`;
+ box.innerHTML=out
 }
 function presetWorkFields(){
   const f=$('#editor');if(!f)return;
@@ -1047,6 +1064,202 @@ async function copyAppLink(){
  const url='https://awoipsy0213-svg.github.io/hibi-log/';
  try{if(!navigator.clipboard?.writeText)throw Error('Clipboard unavailable');await navigator.clipboard.writeText(url);toast('アプリURLをコピーしました');return true}catch(_){dialogOpen('アプリURL',`<div class="fields"><p>下のURLを長押ししてコピーしてください。</p><textarea readonly rows="3" id="app-link-text">${esc(url)}</textarea></div>`,`<button class="btn secondary" data-action="close">閉じる</button>`);return false}
 }
+
+const ODPT_PROVIDERS=[
+ {id:'Toei',label:'都営地下鉄',catalog:'https://ckan.odpt.org/dataset/r_fare-toei',stationCatalog:'https://ckan.odpt.org/dataset/r_station-toei',license:'CC BY 4.0',credit:'東京都交通局・公共交通オープンデータ協議会'},
+ {id:'TokyoMetro',label:'東京メトロ',catalog:'https://ckan.odpt.org/dataset/r_fare-tokyometro',stationCatalog:'https://ckan.odpt.org/dataset/r_station-tokyometro',license:'公共交通オープンデータ基本ライセンス',credit:'東京メトロ・公共交通オープンデータセンター'}
+];
+const FARE_DATABASE='hibi-log-fares-v1',FARE_PERIOD=86400000,FARE_STALE=7*FARE_PERIOD,FARE_LIMIT=80*1024*1024;
+let fareDbPromise=null,fareSnapshots=[],fareStationIds=new Map(),fareStationsByName=new Map(),farePairIndex=new Map(),fareCredential={key:'',remember:false,automatic:false,providers:['Toei','TokyoMetro']},fareReady=false,fareBusy=false,fareMessage='',fareLastAttempt=0;
+function providerInfo(id){return ODPT_PROVIDERS.find(p=>p.id===id)}
+function stationNameKey(v){return String(v??'').normalize('NFKC').trim().replace(/\s+/g,'').replace(/駅$/,'').toLowerCase()}
+function stationId(v){return typeof v==='string'&&/^odpt\.Station:[A-Za-z0-9_.:-]{1,230}$/.test(v)?v:''}
+function dateField(v){return typeof v==='string'&&/^\d{4}-\d{2}-\d{2}/.test(v)&&validDate(v.slice(0,10))?v.slice(0,10):''}
+function odptTime(v){return typeof v==='string'&&Number.isFinite(Date.parse(v))?new Date(v).toISOString():''}
+function normalizeODPT(id,stationRows,fareRows,retrievedAt=new Date().toISOString(),origin='download'){
+ if(!providerInfo(id)||!Array.isArray(stationRows)||!Array.isArray(fareRows)||!Number.isFinite(Date.parse(retrievedAt)))throw Error('ODPTの駅情報・運賃情報JSONが必要です。');
+ if(stationRows.length>30000||fareRows.length>500000)throw Error('データ件数が上限を超えています。');
+ const op='odpt.Operator:'+id,stations=[],fares=[],stationSeen=new Set(),fareSeen=new Set();
+ for(const r of stationRows){
+  if(!r||r['@type']!=='odpt:Station'||r['odpt:operator']!==op)continue;
+  const sid=stationId(r['owl:sameAs']),name=hText(r['odpt:stationTitle']?.ja||r['dc:title'],160);
+  if(!sid||!name||stationSeen.has(sid))continue;
+  stationSeen.add(sid);stations.push({id:sid,name,railway:hText(r['odpt:railway'],200)})
+ }
+ for(const r of fareRows){
+  if(!r||r['@type']!=='odpt:RailwayFare'||r['odpt:operator']!==op)continue;
+  const from=stationId(r['odpt:fromStation']),to=stationId(r['odpt:toStation']),amount=r['odpt:ticketFare'];
+  if(!from||!to||from===to||!Number.isInteger(amount)||amount<0||amount>1000000)continue;
+  if(r['odpt:ticketType']||r['odpt:paymentMethod']?.length)continue;
+  const via=Array.isArray(r['odpt:viaStation'])?r['odpt:viaStation'].map(stationId).filter(Boolean):[];
+  const lines=Array.isArray(r['odpt:viaRailway'])?r['odpt:viaRailway'].filter(x=>typeof x==='string').map(x=>hText(x,200)):[];
+  const issued=dateField(r['dct:issued']),validUntil=odptTime(r['dct:valid']),generated=odptTime(r['dc:date']);
+  const item={from,to,amount,via,lines,issued,validUntil,generated};
+  const k=JSON.stringify(item);if(fareSeen.has(k))continue;fareSeen.add(k);fares.push(item)
+ }
+ if(!stations.length||!fares.length)throw Error('対象事業者の駅情報または大人きっぷ運賃が見つかりません。元のデータは維持します。');
+ if(!fares.some(r=>stationSeen.has(r.from)&&stationSeen.has(r.to)))throw Error('駅情報と運賃情報が一致しません。');
+ return {schema:1,provider:id,retrievedAt:new Date(retrievedAt).toISOString(),origin,stations,fares}
+}
+function openFareDatabase(){
+ if(fareDbPromise)return fareDbPromise;
+ fareDbPromise=new Promise((resolve,reject)=>{
+  if(!globalThis.indexedDB){reject(Error('端末内データベースを利用できません。'));return}
+  const req=indexedDB.open(FARE_DATABASE,1);
+  req.onupgradeneeded=()=>{const db=req.result;if(!db.objectStoreNames.contains('datasets'))db.createObjectStore('datasets',{keyPath:'provider'});if(!db.objectStoreNames.contains('config'))db.createObjectStore('config')};
+  req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(Error('運賃データベースを開けません。'));req.onblocked=()=>reject(Error('他の画面を閉じてから再試行してください。'))
+ });
+ fareDbPromise.catch(()=>{fareDbPromise=null});return fareDbPromise
+}
+async function fareStore(store,mode,fn){
+ const db=await openFareDatabase();
+ return new Promise((resolve,reject)=>{
+  try{const tx=db.transaction(store,mode),req=fn(tx.objectStore(store));tx.oncomplete=()=>resolve(req?.result);tx.onerror=tx.onabort=()=>reject(Error('運賃データの保存または読み込みに失敗しました。'))}catch(_){reject(Error('運賃データベースの操作に失敗しました。'))}
+ })
+}
+function buildFareIndex(snapshots){
+ fareStationIds=new Map();fareStationsByName=new Map();farePairIndex=new Map();
+ for(const snap of snapshots)for(const st of snap.stations||[]){
+  fareStationIds.set(st.id,st);
+  const key=stationNameKey(st.name);if(!key)continue;
+  if(!fareStationsByName.has(key))fareStationsByName.set(key,new Set());
+  fareStationsByName.get(key).add(st.id)
+ }
+ for(const snap of snapshots)for(const r of snap.fares||[]){
+  if(!fareStationIds.has(r.from)||!fareStationIds.has(r.to))continue;
+  const key=r.from+'|'+r.to;
+  if(!farePairIndex.has(key))farePairIndex.set(key,[]);
+  farePairIndex.get(key).push({...r,provider:snap.provider,retrievedAt:snap.retrievedAt,origin:snap.origin})
+ }
+}
+function cleanFareConfig(x){
+ return {key:typeof x?.key==='string'?x.key.trim().slice(0,256):'',remember:x?.remember===true,automatic:x?.automatic===true,providers:Array.isArray(x?.providers)?ODPT_PROVIDERS.filter(p=>x.providers.includes(p.id)).map(p=>p.id):ODPT_PROVIDERS.map(p=>p.id)}
+}
+function fareRefreshStatus(){
+ const el=$('#fare-db-status');if(el)el.innerHTML=fareStatusMarkup();
+ const msg=$('#fare-db-message');if(msg)msg.textContent=fareMessage;
+ const btn=$('#fare-db-update');if(btn)btn.disabled=fareBusy;
+ if(editContext?.kind==='travel'&&$('#editor'))updateCalc()
+}
+async function initFareDatabase(){
+ try{
+  fareSnapshots=(await fareStore('datasets','readonly',x=>x.getAll())).filter(x=>x?.schema===1&&providerInfo(x.provider)&&Array.isArray(x.stations)&&Array.isArray(x.fares));
+  const c=await fareStore('config','readonly',x=>x.get('settings'));fareCredential=cleanFareConfig(c);
+  if(!fareCredential.remember)fareCredential.key='';
+  buildFareIndex(fareSnapshots);fareReady=true;fareRefreshStatus();await refreshFaresWhenDue()
+ }catch(_){fareMessage='運賃データベースを読み込めませんでした。手動入力は引き続き使えます。';fareRefreshStatus()}
+}
+function fareStatusMarkup(){
+ return ODPT_PROVIDERS.map(p=>{
+  const x=fareSnapshots.find(s=>s.provider===p.id),stamp=x?new Date(x.retrievedAt).toLocaleString('ja-JP'):'未取得';
+  return `<div class="fare-db-row"><span>${esc(p.label)}<small>${x?'取得／取込：'+esc(stamp):'未取得'}${x&&Date.now()-Date.parse(x.retrievedAt)>FARE_STALE?'（更新要確認）':''}</small></span><strong>${x?x.fares.length.toLocaleString('ja-JP')+'件':'—'}</strong></div>`
+ }).join('')
+}
+function fareDatabaseSettings(){
+ const n=fareSnapshots.reduce((a,x)=>a+x.fares.length,0);
+ return settingsGroupStart('fare-db','運賃データベース',n?n.toLocaleString('ja-JP')+'件':'未取得')+`<p>大人の普通きっぷ運賃のみを端末に保存します。入力時に外部APIを呼び出さず、登録済み運賃は変更しません。</p><div id="fare-db-status" class="fare-db-status">${fareStatusMarkup()}</div><div id="fare-db-message" class="fare-db-message" role="status">${esc(fareMessage)}</div><form id="fare-db-form" class="fields"><label class="field"><span>ODPTアクセストークン（本人のもの）</span><input name="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="256" placeholder="${fareCredential.key?'設定済み・変更時のみ入力':'初回のみ入力'}"></label><label class="inlinecheck"><input type="checkbox" name="remember" ${fareCredential.remember?'checked':''}>この端末のみにトークンを保存</label><label class="inlinecheck"><input type="checkbox" name="automatic" ${fareCredential.automatic?'checked':''}>24時間ごとに自動更新（アプリ起動中）</label>${ODPT_PROVIDERS.map(p=>`<label class="inlinecheck"><input type="checkbox" name="providers" value="${p.id}" ${fareCredential.providers.includes(p.id)?'checked':''}>${esc(p.label)}</label>`).join('')}<button class="btn" id="fare-db-update" type="submit" ${fareBusy?'disabled':''}>設定して今すぐ取得・更新</button><button class="btn secondary" type="button" data-action="fare-token-clear">トークンを消去・自動更新停止</button></form><p class="fare-db-warning">トークンは各利用者が取得してください。公開ソース・バックアップ・クラウド同期には含めません。保存を選ぶと端末のブラウザ保存領域に保持します。同じオリジンのスクリプト等からアクセスされ得るため、共有端末では保存しないでください。iPhoneではアプリ終了中の定期実行は保証されません。</p><p><a href="https://developer.odpt.org/" target="_blank" rel="noopener noreferrer">ODPT無料登録・利用条件</a></p><details class="help-section"><summary>公式JSONファイルを取り込む</summary><form id="fare-import-form" class="fields fare-db-files" style="padding:0 8px 8px"><label class="field"><span>事業者</span><select name="provider">${ODPT_PROVIDERS.map(p=>`<option value="${p.id}">${esc(p.label)}</option>`).join('')}</select></label><label class="field"><span>駅情報 JSON（odpt:Station）</span><input type="file" name="stations" accept=".json,application/json" required></label><label class="field"><span>運賃情報 JSON（odpt:RailwayFare）</span><input type="file" name="fares" accept=".json,application/json" required></label><label class="inlinecheck"><input type="checkbox" name="agree" required>提供元の利用条件を確認済み</label><button type="submit" class="btn outline">端末に取り込む</button></form><p>同じ事業者の公式JSONを選択してください。取得日は取込日として表示し、公式配信の最新性は保証しません。</p></details><details class="help-section"><summary>提供元・対応範囲</summary><p>本アプリは公共交通オープンデータセンターが提供するデータを使用します。正確性・完全性は保証されません。普通きっぷの駅間運賃が直接収録されている区間のみ検索し、乗継割引・未収録の他社線・特殊きっぷ・過去運賃は自動推定しません。アプリに関する問い合わせは開発者へ（配布者に連絡してください）。</p>${ODPT_PROVIDERS.map(p=>`<p>${esc(p.credit)}：<a href="${p.catalog}" target="_blank" rel="noopener noreferrer">運賃情報</a>・<a href="${p.stationCatalog}" target="_blank" rel="noopener noreferrer">駅情報</a>（${esc(p.license)}${p.id==='Toei'?'、<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">ライセンス</a>、きっぷ運賃に加工':''}）</p>`).join('')}</details></div></details>`
+}
+async function saveFareConfig(config){
+ fareCredential=cleanFareConfig(config);
+ const persist={...fareCredential,key:fareCredential.remember?fareCredential.key:''};
+ await fareStore('config','readwrite',x=>x.put(persist,'settings'))
+}
+async function downloadODPT(resource,provider,key){
+ if(!providerInfo(provider)||!['Station','RailwayFare'].includes(resource)||!key)throw Error('ODPTのアクセストークンと取得対象を設定してください。');
+ const url=new URL('https://api.odpt.org/api/v4/odpt:'+resource);
+ url.searchParams.set('odpt:operator','odpt.Operator:'+provider);url.searchParams.set('acl:consumerKey',key);
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),90000);
+ try{
+  const response=await fetch(url.toString(),{cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:controller.signal});
+  if(!response.ok)throw Error('ODPTから取得できません（HTTP '+response.status+'）。');
+  const length=Number(response.headers.get('content-length')||0);if(length>FARE_LIMIT)throw Error('データのサイズ上限を超えています。');
+  const raw=await response.text();if(raw.length>FARE_LIMIT)throw Error('データのサイズ上限を超えています。');
+  let data;try{data=JSON.parse(raw)}catch(_){throw Error('ODPTのJSON応答を確認できません。')}
+  if(!Array.isArray(data))throw Error('ODPTの配信形式を確認してください。');return data
+ }catch(e){if(e?.name==='AbortError')throw Error('ODPTの取得がタイムアウトしました。');if(e instanceof TypeError)throw Error('ODPTへの通信に失敗しました（接続・ブラウザのCORS制限を確認）。');throw Error(/^ODPT|^データのサイズ/.test(e.message)?e.message:'ODPTの取得に失敗しました。')}
+ finally{clearTimeout(timer)}
+}
+async function persistFareSnapshot(snapshot){
+ await fareStore('datasets','readwrite',x=>x.put(snapshot));
+ fareSnapshots=[...fareSnapshots.filter(s=>s.provider!==snapshot.provider),snapshot];buildFareIndex(fareSnapshots)
+}
+async function updateFareDatabase(force=false){
+ if(fareBusy||!fareReady||!fareCredential.key||!fareCredential.providers.length||navigator.onLine===false)return false;
+ const ids=fareCredential.providers.filter(id=>force||!fareSnapshots.some(s=>s.provider===id&&s.origin==='download'&&Date.now()-Date.parse(s.retrievedAt)<FARE_PERIOD));
+ if(!ids.length)return false;
+ fareBusy=true;fareLastAttempt=Date.now();fareMessage='公式データを取得中…';fareRefreshStatus();const results=[];
+ try{
+  for(const id of ids){
+   try{
+    const key=fareCredential.key;if(!key)break;
+    const stationRows=await downloadODPT('Station',id,key),fareRows=await downloadODPT('RailwayFare',id,key);
+    const snapshot=normalizeODPT(id,stationRows,fareRows,new Date().toISOString(),'download');
+    await persistFareSnapshot(snapshot);results.push(providerInfo(id).label+'：'+snapshot.fares.length.toLocaleString('ja-JP')+'件更新')
+   }catch(e){results.push(providerInfo(id).label+'：'+e.message+'（旧データ保持）')}
+  }
+  fareMessage=results.join(' / ')||'更新を停止しました。';return true
+ }finally{fareBusy=false;fareRefreshStatus()}
+}
+function refreshFaresWhenDue(){
+ if(!fareReady||!fareCredential.automatic||!fareCredential.key||Date.now()-fareLastAttempt<3600000)return Promise.resolve(false);
+ return updateFareDatabase(false)
+}
+async function saveFareSettings(form){
+ if(fareBusy)return;
+ const token=form.elements.token.value.trim()||fareCredential.key,providers=[...form.querySelectorAll('input[name="providers"]:checked')].map(el=>el.value);
+ if(!token||!providers.length){fareMessage='アクセストークンと対象事業者を指定してください。';fareRefreshStatus();return}
+ if(!/^[A-Za-z0-9._~-]{8,256}$/.test(token)){fareMessage='アクセストークンの形式を確認してください。';fareRefreshStatus();return}
+ try{await saveFareConfig({key:token,remember:form.elements.remember.checked,automatic:form.elements.automatic.checked,providers});form.elements.token.value='';form.elements.token.placeholder='設定済み・変更時のみ入力';await updateFareDatabase(true)}catch(_){fareMessage='運賃設定を保存できませんでした。';fareRefreshStatus()}
+}
+async function clearFareToken(){
+ if(fareBusy){toast('取得処理の終了後に操作してください。');return}
+ try{await saveFareConfig({...fareCredential,key:'',remember:false,automatic:false});const f=$('#fare-db-form');if(f){f.elements.token.value='';f.elements.token.placeholder='初回のみ入力';f.elements.remember.checked=false;f.elements.automatic.checked=false}fareMessage='トークンを消去しました。保存済み運賃は保持します。';fareRefreshStatus()}catch(_){fareMessage='設定の消去に失敗しました。';fareRefreshStatus()}
+}
+async function importFareFiles(form){
+ if(fareBusy)return;
+ const provider=form.elements.provider.value,a=form.elements.stations.files[0],b=form.elements.fares.files[0];
+ if(!providerInfo(provider)||!a||!b||!form.elements.agree.checked)return;
+ if(a.size>FARE_LIMIT||b.size>FARE_LIMIT){fareMessage='JSONファイルが大きすぎます。';fareRefreshStatus();return}
+ fareBusy=true;fareMessage='JSONを検証しています…';fareRefreshStatus();
+ try{
+  const snapshot=normalizeODPT(provider,JSON.parse(await a.text()),JSON.parse(await b.text()),new Date().toISOString(),'import');
+  await persistFareSnapshot(snapshot);fareMessage=providerInfo(provider).label+'：'+snapshot.fares.length.toLocaleString('ja-JP')+'件取り込みました。配信時点は要確認。';form.reset()
+ }catch(e){fareMessage='取り込み失敗：'+(e instanceof SyntaxError?'JSONの形式を確認してください。':e.message)+'（旧データ保持）'}
+ finally{fareBusy=false;fareRefreshStatus()}
+}
+function findTicketFares(data,date,now=new Date()){
+ if(data.mode!=='電車'||!data.from||!data.to||!validDate(date))return [];
+ const from=fareStationsByName.get(stationNameKey(data.from)),to=fareStationsByName.get(stationNameKey(data.to));
+ if(!from||!to)return [];
+ const current=dateKey(now),nowMs=now.getTime(),results=[],seen=new Set();
+ for(const a of from)for(const b of to)for(const r of farePairIndex.get(a+'|'+b)||[]){
+  if(r.issued&&r.issued>date||r.validUntil&&r.validUntil.slice(0,10)<date)continue;
+  const age=nowMs-Date.parse(r.retrievedAt),fresh=age>=0&&age<=FARE_STALE,routeSpecified=!!hText(data.route);
+  const safe=fresh&&r.origin==='download'&&date<=current&&(date===current||!!r.issued&&r.issued<=date)&&(!r.validUntil||Date.parse(r.validUntil)>=nowMs)&&!r.via.length&&!r.lines.length&&!routeSpecified;
+  const key=JSON.stringify([r.provider,r.amount,r.from,r.to,r.via,r.lines,r.issued,r.validUntil]);if(seen.has(key))continue;seen.add(key);
+  results.push({...r,safe})
+ }
+ return results.sort((a,b)=>Number(b.safe)-Number(a.safe)||a.amount-b.amount)
+}
+function uniqueAutoTicket(rows){
+ if(!rows.length||rows.some(r=>!r.safe))return null;
+ const distinct=new Set(rows.map(r=>r.provider+'|'+r.amount));
+ return distinct.size===1?rows[0]:null
+}
+function ticketRouteLabel(r){
+ const p=providerInfo(r.provider),short=id=>fareStationIds.get(id)?.name||id.split('.').pop();
+ return [p?.label||r.provider,r.via.length?'経由 '+r.via.map(short).join('・'):'',r.lines.length?r.lines.map(x=>x.split('.').pop()).join('・'):''].filter(Boolean).join(' / ')
+}
+function chooseTicketFare(i){
+ const r=editContext?.ticketCandidates?.[i],v=editorValues();if(!r||!v||v.data.mode!=='電車')return;
+ editContext.ticketManualBlank=false;
+ editContext.ticketAuto={amount:r.amount,retrievedAt:r.retrievedAt,provider:r.provider,from:v.data.from,to:v.data.to,date:v.date};
+ fillFields({unitFare:r.amount})
+}
+function resetTicketInput(manual=false){
+ if(!editContext||editContext.kind!=='travel')return;
+ editContext.ticketAuto=null;editContext.ticketManualBlank=manual
+}
 // Event delegation and initialization.
 document.addEventListener('pointerdown',startDaySwipe,{capture:true,passive:true});document.addEventListener('pointermove',moveDaySwipe,{passive:true});document.addEventListener('pointerup',finishDaySwipe,{passive:false});document.addEventListener('pointercancel',cancelDaySwipe,{passive:true});document.addEventListener('click',suppressSwipeClick,true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;try{switch(a){
@@ -1057,19 +1270,19 @@ case 'leave-open':openLeavePicker();break;case 'leave-save':quickLeave(b.dataset
 case 'add':if(b.dataset.kind==='attendance'&&dayRecords(selected,'attendance').length)openEditor('attendance',dayRecords(selected,'attendance')[0].id);else openEditor(b.dataset.kind);break;case 'edit':{const r=db.records[b.dataset.id];if(r&&!r.deleted)openEditor(r.kind,r.id,r.date);break}
 case 'close':closeDialog();break;case 'delete-current':{if(!editContext?.id)break;if(confirm('この記録を削除しますか？')){const key=editContext.key;if(removeRecord(editContext.id)){clearDraft(key);closeDialog(false);render()}}break}
 case 'editor-preset':presetWorkFields();break;
-case 'route-history':selectTravelHistory(Number(b.dataset.index));break;case 'history-more':if(editContext){editContext.historyLimit=(editContext.historyLimit||6)+12;refreshTravelSearch()}break;case 'fare-history':fillFields({unitFare:Number(b.dataset.fare)});break;case 'work-shift':workShift(b.dataset.field,Number(b.dataset.min));break;case 'holiday-preset':holidayPreset(b.dataset.comp);break;case 'reason-preset':fillFields({workReason:b.dataset.value});break;
-case 'reverse-route':{const f=$('#editor'),from=f.elements.from.value,to=f.elements.to.value;fillFields({from:to,to:from,unitFare:''});break}
-case 'fare-search':{const v=editorValues();if(!v?.data.from||!v?.data.to){setDialogError('出発地と到着地を入力してください。');break}const q=`${v.data.from} ${v.data.to} 電車 運賃 ${v.date}`;window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');break}
+case 'route-history':selectTravelHistory(Number(b.dataset.index));break;case 'history-more':if(editContext){editContext.historyLimit=(editContext.historyLimit||6)+12;refreshTravelSearch()}break;case 'ticket-fare':chooseTicketFare(Number(b.dataset.index));break;case 'fare-history':resetTicketInput(false);fillFields({unitFare:Number(b.dataset.fare)});break;case 'fare-token-clear':await clearFareToken();break;case 'work-shift':workShift(b.dataset.field,Number(b.dataset.min));break;case 'holiday-preset':holidayPreset(b.dataset.comp);break;case 'reason-preset':fillFields({workReason:b.dataset.value});break;
+case 'reverse-route':{const f=$('#editor'),from=f.elements.from.value,to=f.elements.to.value;resetTicketInput(false);fillFields({from:to,to:from,unitFare:''});break}
+case 'fare-search':{const v=editorValues();if(!v?.data.from||!v?.data.to){setDialogError('出発地と到着地を入力してください。');break}const q=`${v.data.from} ${v.data.to} 電車 大人 普通きっぷ 運賃 ${v.date}`;window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');break}
 case 'receipt-pick':$('#receiptfile').click();break;case 'receipt-camera':$('#receiptcamera').click();break;case 'receipt-remove':editContext.receipt=null;renderReceipt();scheduleDraft();break;case 'receipt-download':{const r=editContext?.receipt;if(r){const b=await(await fetch(r.data)).blob();download(b,r.name)}break}
 case 'bulk-edit':if(chosen.size)openBulk();break;case 'bulk-preset':if(chosen.size&&confirm(`${chosen.size}件を定型勤務に変更しますか？`))bulkSave(true);break;case 'bulk-delete':if(chosen.size&&confirm(`${chosen.size}件を削除しますか？`)){const next={...db,records:{...db.records}};let n=0;for(const id of chosen){const r=next.records[id];if(r&&!r.deleted){next.records[id]={...r,data:{},deleted:true,updatedAt:stamp()};n++}}if(commit(next,`${n}件削除しました`)){chosen.clear();render()}}break;case 'clear-selection':chosen.clear();$('#listbody').innerHTML=renderListBody();break;case 'range-work':openRange();break;
 case 'share-open':openShare();break;case 'share-settlement':openShare('settlement');break;case 'share-mode':setShareMode(b.dataset.mode);break;case 'reload-app':await updateApp(true);break;case 'copy-settlement':await copyReport(true,settlementText());break;case 'copy-report':await copyReport(true);break;case 'copy-summary':await copyReport(false);break;case 'copy-report-fallback':await copyReport(true,$('#reporttext')?.value??'');break;case 'export-preview-open':openExportPreview();break;case 'export-preview-sheet':selectExportPreviewSheet(Number(b.dataset.index));break;case 'export-preview-page':moveExportPreviewPage(Number(b.dataset.delta));break;case 'copy-app-link':await copyAppLink();break;case 'preset-settings-open':openPresetSettings();break;case 'export-range':exportPreset(b.dataset.range);break;case 'export-pick':exportPick(b.dataset.pick);break;case 'backup':saveBackup();break;case 'import':$('#importfile').click();break;case 'sync':await syncNow(true);break;case 'signout':await signOut();break;
 }}catch(err){if(dlg.open)setDialogError(err.message);else toast(err.message)}});
-document.addEventListener('submit',async e=>{const f=e.target;if(!['editor','copyform','bulkform','rangeform','prefsform','cloudform','batchform','travelpresetsform','designform','exportform'].includes(f.id))return;e.preventDefault();if(f.id==='exportform')exportSelected(f);if(f.id==='travelpresetsform')saveTravelPresets(f);if(f.id==='designform')saveDesign(f);if(f.id==='batchform')saveBatch(f);if(f.id==='editor')editorSave();if(f.id==='copyform')saveDateCopy();if(f.id==='bulkform')bulkSave();if(f.id==='rangeform')rangeSave();if(f.id==='prefsform'){const v=formValues(f),p={...db.prefs,name:v.name.trim(),start:v.start,end:v.end,breakMin:Number(v.breakMin),homeStation:v.homeStation.trim()};const d={...defaultAttendance(),start:p.start,end:p.end,breakMin:p.breakMin,nextDay:toMin(p.end)<=toMin(p.start)};const err=validateRecord('attendance',today(),d);if(err){toast(err);return}const rec=freezeLegacySchedules(p);if(commit({...db,prefs:p,records:rec},'設定を保存しました',rec!==db.records))render()}if(f.id==='cloudform')await connectCloud(f)});
-document.addEventListener('input',e=>{if(e.target.closest('#exportform')){updateExportPreview();return}if(e.target.id==='travel-history-search'){refreshTravelSearch(true);return}if(e.target.id==='search'){search=e.target.value;$('#listbody').innerHTML=renderListBody();return}if(e.target.closest('#editor')){if(editContext.kind==='travel'&&['from','to','mode','vendor','location','route'].includes(e.target.name)){const f=$('#editor');f.elements.unitFare.value='';if(e.target.name==='mode'&&isFlatTravel({mode:f.elements.mode.value}))f.elements.trip.value='片道'}if(['start','end'].includes(e.target.name)&&editContext.kind==='attendance'){const f=$('#editor');if(f.elements.start.value&&f.elements.end.value)f.elements.nextDay.checked=toMin(f.elements.end.value)<toMin(f.elements.start.value)}updateCalc();scheduleDraft()}});
+document.addEventListener('submit',async e=>{const f=e.target;if(!['editor','copyform','bulkform','rangeform','prefsform','cloudform','batchform','travelpresetsform','designform','exportform','fare-db-form','fare-import-form'].includes(f.id))return;e.preventDefault();if(f.id==='fare-db-form'){await saveFareSettings(f);return}if(f.id==='fare-import-form'){await importFareFiles(f);return}if(f.id==='exportform')exportSelected(f);if(f.id==='travelpresetsform')saveTravelPresets(f);if(f.id==='designform')saveDesign(f);if(f.id==='batchform')saveBatch(f);if(f.id==='editor')editorSave();if(f.id==='copyform')saveDateCopy();if(f.id==='bulkform')bulkSave();if(f.id==='rangeform')rangeSave();if(f.id==='prefsform'){const v=formValues(f),p={...db.prefs,name:v.name.trim(),start:v.start,end:v.end,breakMin:Number(v.breakMin),homeStation:v.homeStation.trim()};const d={...defaultAttendance(),start:p.start,end:p.end,breakMin:p.breakMin,nextDay:toMin(p.end)<=toMin(p.start)};const err=validateRecord('attendance',today(),d);if(err){toast(err);return}const rec=freezeLegacySchedules(p);if(commit({...db,prefs:p,records:rec},'設定を保存しました',rec!==db.records))render()}if(f.id==='cloudform')await connectCloud(f)});
+document.addEventListener('input',e=>{if(e.target.closest('#exportform')){updateExportPreview();return}if(e.target.id==='travel-history-search'){refreshTravelSearch(true);return}if(e.target.id==='search'){search=e.target.value;$('#listbody').innerHTML=renderListBody();return}if(e.target.closest('#editor')){if(editContext.kind==='travel'&&e.target.name==='unitFare')resetTicketInput(true);if(editContext.kind==='travel'&&e.target.name==='date'){if(editContext.ticketAuto)$('#editor').elements.unitFare.value='';resetTicketInput(false)}if(editContext.kind==='travel'&&['from','to','mode','vendor','location','route'].includes(e.target.name)){const f=$('#editor');resetTicketInput(false);f.elements.unitFare.value='';if(e.target.name==='mode'&&isFlatTravel({mode:f.elements.mode.value}))f.elements.trip.value='片道'}if(['start','end'].includes(e.target.name)&&editContext.kind==='attendance'){const f=$('#editor');if(f.elements.start.value&&f.elements.end.value)f.elements.nextDay.checked=toMin(f.elements.end.value)<toMin(f.elements.start.value)}updateCalc();scheduleDraft()}});
 document.addEventListener('change',async e=>{const el=e.target;if(el.closest('#exportform')){updateExportPreview();return}if(el.id==='copy-source-pick'){if(el.value){$('#copyform').elements.source.value=el.value;refreshCopyKinds(true)}el.value='';return}if(el.closest('#copyform')&&['source','target'].includes(el.name)){refreshCopyKinds(el.name==='source');return}if(el.id==='travel-history-kind'){refreshTravelSearch(true);return}if(el.closest('#travelpresetsform')&&updatePresetFields(el))return;if(el.closest('#batchform')){if(el.name==='mode'){const {mode,route}=batchChoice($('#batchform'));$('#batchdays').innerHTML=batchDaysHTML(mode,route)}batchCount();return}if(el.dataset.pickTarget){pickHistoryValue(el);return}if(el.id==='travel-history-select'){if(el.value!=='')selectTravelHistory(Number(el.value));el.value='';return}if(el.id==='onlyIncomplete'){onlyIncomplete=el.checked;$('#listbody').innerHTML=renderListBody()}if(el.id==='selectall'){for(const r of filteredRows())el.checked?chosen.add(r.id):chosen.delete(r.id);$('#listbody').innerHTML=renderListBody()}if(el.classList.contains('rowcheck')){el.checked?chosen.add(el.dataset.id):chosen.delete(el.dataset.id);$('#listbody').innerHTML=renderListBody()}if(el.id==='importfile'&&el.files[0]){const f=el.files[0];el.value='';await importBackup(f)}if(['receiptfile','receiptcamera'].includes(el.id)&&el.files[0]&&editContext){const context=editContext,file=el.files[0];el.value='';try{const r=await receiptData(file);if(editContext!==context)return;editContext.receipt=r;renderReceipt();scheduleDraft();setDialogError('')}catch(e){if(editContext===context)setDialogError(e.message)}}});
 dlg.addEventListener('cancel',e=>{e.preventDefault();closeDialog()});window.addEventListener('online',()=>scheduleSync());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(editContext)saveDraft()}else if(cloud.session)scheduleSync()});
 if('serviceWorker'in navigator&&/^https?:$/.test(location.protocol)){navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>reg.update()).catch(e=>console.warn('Offline cache unavailable',e.message));window.addEventListener('pageshow',()=>updateApp());window.addEventListener('online',()=>updateApp());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updateApp()})}
-render();if(cloud.session)scheduleSync();window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',()=>{if(normalizeDesign(db.prefs.design).theme==='system')applyDesign()});
+render();void initFareDatabase();window.addEventListener('online',()=>void refreshFaresWhenDue());window.addEventListener('pageshow',()=>void refreshFaresWhenDue());document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()});setInterval(()=>{if(document.visibilityState==='visible')void refreshFaresWhenDue()},60*60*1000);if(cloud.session)scheduleSync();window.matchMedia?.('(prefers-color-scheme: dark)')?.addEventListener?.('change',()=>{if(normalizeDesign(db.prefs.design).theme==='system')applyDesign()});
 </script>
 </body>
 </html>
