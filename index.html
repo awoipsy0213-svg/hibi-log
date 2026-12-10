@@ -40,14 +40,36 @@
 @media(max-width:350px){.monthtitle{font-size:14px}.calhead{gap:3px}.calendar-select-add{font-size:10px;padding:3px 4px}.monthnav .mini{min-width:30px}.timeline-head,.timeline-row{grid-template-columns:35px 18px minmax(0,1fr) 38px;gap:2px}.timeline-row .actionicon{width:38px;min-width:38px}.timeline-mainline{font-size:10px}}
 
 .exportgrid{display:grid;gap:6px;align-items:start}.export-select-panel .fields{margin-top:6px;gap:6px}.export-select-panel .sectionhead h2{font-size:18px}.export-presets{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}.export-presets .mini{padding:4px 2px;font-size:11px;min-width:0;white-space:nowrap}.export-kinds{display:grid;gap:4px}.export-kind{display:flex;align-items:center;gap:7px;padding:5px 8px;min-height:48px;border:1px solid var(--line);border-radius:8px;background:var(--card);cursor:pointer}.export-kind input{width:20px;height:20px;flex:none;accent-color:var(--blue)}.export-kind .kind{flex:1}.export-kind .export-count{font-weight:650;font-size:12px;color:var(--muted);text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}.export-kind:has(input:checked){background:var(--surface)}.export-pick-actions{display:flex;align-items:center;justify-content:space-between;gap:4px;font-size:12px}.export-pick-actions .mini{min-height:36px;font-size:11px}.export-footer{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:5px 0;font-size:12px;color:var(--muted)}.export-select-panel .err:empty{display:none}.export-select-panel .export-submit{min-height:46px}.export-select-panel .export-submit svg{width:19px;height:19px;stroke-width:2}.export-grid-secondary{display:grid;gap:6px}.export-grid-secondary .section{margin:0}.export-date-fields input{width:100%;min-width:0}.export-select-panel .inlinecheck{min-height:36px;font-size:12px}.export-grid-secondary .details{margin-top:4px}@media(min-width:760px){.exportgrid{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:12px}}@media(max-width:380px){.export-presets .mini{font-size:10px}.export-kind{padding:4px 5px;gap:4px}.export-kind .export-count{font-size:11px}}
+
+.calendar-layout .travel-preset-buttons{display:grid;grid-template-columns:repeat(var(--preset-count,1),minmax(0,1fr));gap:4px;margin:3px 0}
+.calendar-layout .travel-preset-buttons .quick{min-height:44px;padding:4px 5px;line-height:1.15;gap:2px}
+.calendar-layout .travel-preset-buttons .preset-title{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.calendar-layout .travel-preset-buttons .quick small{font-size:10px;white-space:nowrap}
+.calendar-layout .actionicon.work-quick,.calendar-layout .actionicon.leave-quick{flex-direction:column;gap:1px}
+.calendar-layout .actionicon.work-quick svg,.calendar-layout .actionicon.leave-quick svg{width:20px;height:20px}
+.calendar-layout .actionicon .quick-label{font-size:9px;font-weight:650;line-height:1.05}
+.preset-empty-link{display:flex;justify-content:flex-end;margin:0}.preset-empty-link .mini{min-height:38px;font-size:11px}
+.export-presets{grid-template-columns:repeat(5,minmax(0,1fr))}
+.export-actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:5px}
+.export-actions .btn{padding:8px 5px;min-height:46px;font-size:13px;white-space:normal}
+.export-preview-tabs{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}.export-preview-tabs .mini{min-height:44px}
+.export-preview-caption{font-size:12px;color:var(--muted);margin:5px 0}
+.export-preview-scroll{max-height:min(46vh,420px);overflow:auto;border:1px solid var(--line);border-radius:7px;overscroll-behavior:contain;touch-action:pan-x pan-y}
+.export-preview-table{border-collapse:separate;border-spacing:0;font-size:12px;width:max-content;min-width:100%;color:var(--ink);background:var(--card)}
+.export-preview-table th,.export-preview-table td{padding:6px 8px;max-width:280px;min-width:65px;text-align:left;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:pre-wrap;overflow-wrap:anywhere;vertical-align:top}
+.export-preview-table thead th{position:sticky;top:0;background:var(--surface);z-index:2;font-size:11px}
+.export-preview-table th:first-child,.export-preview-table td:first-child{position:sticky;left:0;min-width:100px;background:var(--card);z-index:1}
+.export-preview-table thead th:first-child{z-index:3;background:var(--surface)}
+.export-preview-table tbody tr:last-child td{border-bottom:0}.export-preview-pager{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:5px;font-size:12px}.export-preview-pager .mini{min-height:44px}
+@media(max-width:350px){.export-presets .mini{font-size:9px}.export-actions .btn{font-size:12px}}
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.9.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.10.0</div></div></div><div class="topmeta"><span class="status" id="status">端末に保存</span><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
 <script>
 'use strict';
-const APP_RELEASE='1.9.0';
+const APP_RELEASE='1.10.0';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
@@ -58,7 +80,7 @@ const DEFAULT_PREF={start:'09:00',end:'18:00',breakMin:60,homeStation:'',name:''
 const DESIGN_DEFAULT={theme:'light',work:'#197a56',leave:'#8763b5',travel:'#3774df',expense:'#d58635',pending:'#e3ae35'};
 const DESIGN_COLORS=[['work','勤怠・定型勤務','building'],['leave','休み・半休','bed'],['travel','交通費','travel'],['expense','経費','expense'],['pending','入力途中','attendance']];
 const settingsOpen=new Set();
-let exportSelection=null;
+let exportSelection=null,exportPreviewState=null;
 const LEAVE_TYPES=['有給','休暇','特別休暇','忌引','冠婚葬祭','夏季休暇','年末年始休暇','代休','振替休日'];
 const OFF_TYPES=[...LEAVE_TYPES,'休日','祝日','病欠','欠勤'];
 const WORK_TYPES=['通常勤務','休日出勤','法定休日出勤','法定外休日出勤',...OFF_TYPES,'その他'];
@@ -194,6 +216,7 @@ function exportPreset(name){
  if(name==='view')range=monthBounds(month);
  else if(name==='current')range=monthBounds(now);
  else if(name==='last')range=monthBounds(shiftDate(now+'-01',-1).slice(0,7));
+ else if(name==='day')range={from:selected,to:selected};
  else if(name==='all'){const rs=records();range=rs.length?{from:rs[0].date,to:rs[rs.length-1].date}:monthBounds(month)}
  else return false;
  exportSelection={...old,...range};render();return true
@@ -201,7 +224,7 @@ function exportPreset(name){
 function exportKindLine(kind,rs){return kind==='attendance'?`${rs.length}日 / ${formatMin(total(kind,rs))}`:`${rs.length}件 / ${yen(total(kind,rs))}`}
 function exportScopePanel(){
  const q=exportScope();let summary=null;try{summary=exportSummary(q)}catch(_){}
- return `<section class="panel export-select-panel"><div class="sectionhead"><h2>Excel出力</h2><span class="muted">.xlsx</span></div><form id="exportform" class="fields"><div class="twocol export-date-fields">${field('開始日','from',q.from,'date','required min="1900-01-01" max="9999-12-31"')}${field('終了日','to',q.to,'date','required min="1900-01-01" max="9999-12-31"')}</div><div class="export-presets"><button type="button" class="mini" data-action="export-range" data-range="view">表示月</button><button type="button" class="mini" data-action="export-range" data-range="current">今月</button><button type="button" class="mini" data-action="export-range" data-range="last">先月</button><button type="button" class="mini" data-action="export-range" data-range="all">全期間</button></div><div class="export-pick-actions"><strong>出力項目</strong><div><button type="button" class="mini" data-action="export-pick" data-pick="all">全選択</button> <button type="button" class="mini" data-action="export-pick" data-pick="none">解除</button></div></div><div class="export-kinds">${KINDS.map(k=>`<label class="export-kind"><input type="checkbox" name="kinds" value="${k}" ${q.kinds.includes(k)?'checked':''}><span class="kind"><span class="kindtag ${k}">${svg(k)}</span>${LABEL[k]}</span><span class="export-count" id="export-count-${k}">${summary?esc(exportKindLine(k,summary.byKind[k])):'—'}</span></label>`).join('')}</div><label class="inlinecheck"><input type="checkbox" name="includeIncomplete" ${q.includeIncomplete?'checked':''}>入力途中を含む</label><div class="export-footer"><span id="export-total">${summary?`${summary.kinds.length}シート / ${summary.count}件`:'—'}</span><span id="export-pending">${summary&&summary.incomplete?'入力途中 '+summary.incomplete+'件'+(q.includeIncomplete?'':'（除外）'):''}</span></div><div class="err" id="export-error" role="alert"></div><button class="btn full export-submit" id="export-submit" type="submit" ${summary&&summary.kinds.length?'':'disabled'}>${svg('export')}選択した項目を一括出力</button></form></section>`
+ return `<section class="panel export-select-panel"><div class="sectionhead"><h2>Excel出力</h2><span class="muted">.xlsx</span></div><form id="exportform" class="fields"><div class="twocol export-date-fields">${field('開始日','from',q.from,'date','required min="1900-01-01" max="9999-12-31"')}${field('終了日','to',q.to,'date','required min="1900-01-01" max="9999-12-31"')}</div><div class="export-presets"><button type="button" class="mini" data-action="export-range" data-range="view">表示月</button><button type="button" class="mini" data-action="export-range" data-range="current">今月</button><button type="button" class="mini" data-action="export-range" data-range="last">先月</button><button type="button" class="mini" data-action="export-range" data-range="day">選択日</button><button type="button" class="mini" data-action="export-range" data-range="all">全期間</button></div><div class="export-pick-actions"><strong>出力項目</strong><div><button type="button" class="mini" data-action="export-pick" data-pick="all">全選択</button> <button type="button" class="mini" data-action="export-pick" data-pick="none">解除</button></div></div><div class="export-kinds">${KINDS.map(k=>`<label class="export-kind"><input type="checkbox" name="kinds" value="${k}" ${q.kinds.includes(k)?'checked':''}><span class="kind"><span class="kindtag ${k}">${svg(k)}</span>${LABEL[k]}</span><span class="export-count" id="export-count-${k}">${summary?esc(exportKindLine(k,summary.byKind[k])):'—'}</span></label>`).join('')}</div><label class="inlinecheck"><input type="checkbox" name="includeIncomplete" ${q.includeIncomplete?'checked':''}>入力途中を含む</label><div class="export-footer"><span id="export-total">${summary?`${summary.kinds.length}シート / ${summary.count}件`:'—'}</span><span id="export-pending">${summary&&summary.incomplete?'入力途中 '+summary.incomplete+'件'+(q.includeIncomplete?'':'（除外）'):''}</span></div><div class="err" id="export-error" role="alert"></div><div class="export-actions"><button class="btn outline" id="export-preview" type="button" data-action="export-preview-open" ${summary&&summary.kinds.length?'':'disabled'}>内容確認</button><button class="btn export-submit" id="export-submit" type="submit" ${summary&&summary.kinds.length?'':'disabled'}>${svg('export')}Excel一括出力</button></div></form></section>`
 }
 function readExportForm(form){
  const q=exportScope();
@@ -210,16 +233,16 @@ function readExportForm(form){
 }
 function updateExportPreview(form=$('#exportform')){
  if(!form)return false;
- const q=readExportForm(form),err=$('#export-error'),btn=$('#export-submit'),count=$('#export-total'),pending=$('#export-pending');
+ const q=readExportForm(form),err=$('#export-error'),btn=$('#export-submit'),preview=$('#export-preview'),count=$('#export-total'),pending=$('#export-pending');
  try{
   const x=exportSummary(q);
   for(const k of KINDS){const el=$('#export-count-'+k);if(el)el.textContent=exportKindLine(k,x.byKind[k])}
   if(count)count.textContent=`${x.kinds.length}シート / ${x.count}件`;
   if(pending)pending.textContent=x.incomplete?`入力途中 ${x.incomplete}件${q.includeIncomplete?'':'（除外）'}`:'';
-  if(err)err.textContent=x.kinds.length?'':'出力する項目を選択してください。';if(btn)btn.disabled=!x.kinds.length;return !!x.kinds.length
+  if(err)err.textContent=x.kinds.length?'':'出力する項目を選択してください。';if(btn)btn.disabled=!x.kinds.length;if(preview)preview.disabled=!x.kinds.length;return !!x.kinds.length
  }catch(e){
   for(const k of KINDS){const el=$('#export-count-'+k);if(el)el.textContent='—'}
-  if(count)count.textContent='—';if(pending)pending.textContent='';if(err)err.textContent=e.message;if(btn)btn.disabled=true;return false
+  if(count)count.textContent='—';if(pending)pending.textContent='';if(err)err.textContent=e.message;if(btn)btn.disabled=true;if(preview)preview.disabled=true;return false
  }
 }
 function exportPick(name){const f=$('#exportform');if(!f)return;for(const el of f.querySelectorAll('input[name="kinds"]'))el.checked=name==='all';updateExportPreview(f)}
@@ -630,7 +653,7 @@ function freezeLegacySchedules(p){
   return out
 }
 function iconAction(icon,label,action,attrs='',tone=''){
-  return `<button type="button" class="actionicon ${tone}" data-action="${action}" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${svg(icon)}</button>`
+  return `<button type="button" class="actionicon ${tone}" data-action="${action}" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${svg(icon)}${tone==='work-quick'?'<span class="quick-label">定型</span>':tone==='leave-quick'?'<span class="quick-label">休み</span>':''}</button>`
 }
 function dayQuickActions(att){
  const buttons=[];
@@ -793,11 +816,12 @@ function presetState(date,p){
   return a&&NONWORK.has(a.data.type)&&officePreset(p.data)?'off':'ready'
 }
 function travelPresetButtons(){
-  const presets=travelPresets();
-  return `<div class="travel-preset-buttons" aria-label="交通費テンプレート">${presets.map((p,i)=>{
-    const state=presetState(selected,p),label=p?.label||'テンプレ'+(i+1),sub=state==='empty'?'未設定':state==='registered'?'登録済み':state==='off'?'終日休み':yen(travelAmount(p.data));
-    return `<button type="button" class="quick" data-action="travel-preset-add" data-index="${i}" ${state==='ready'?'':'disabled'} aria-label="${esc(label+' '+sub)}">${esc(label)}<small>${esc(sub)}</small></button>`
-  }).join('')}</div>`
+ const presets=travelPresets(),ready=presets.map((p,i)=>({p,i})).filter(({p})=>presetState(selected,p)==='ready');
+ if(!ready.length){return presets.some(Boolean)?'':'<div class="preset-empty-link"><button type="button" class="mini" data-action="preset-settings-open">テンプレート設定</button></div>'}
+ return `<div class="travel-preset-buttons" style="--preset-count:${ready.length}" aria-label="交通費テンプレート">${ready.map(({p,i})=>{
+   const amount=yen(travelAmount(p.data));
+   return `<button type="button" class="quick" data-action="travel-preset-add" data-index="${i}" title="${esc(p.label+' '+amount)}" aria-label="${esc(p.label+' '+amount)}"><span class="preset-title">${esc(p.label)}</span><small>${esc(amount)}</small></button>`
+ }).join('')}</div>`
 }
 function addTravelPreset(index){
   if(!Number.isInteger(index)||index<0||index>2)return false;
@@ -874,16 +898,61 @@ function designSettings(){const d=normalizeDesign(db.prefs.design),labels={light
 function helpSettings(){
  const help=[
  ['1. 毎日の入力','<ol><li>カレンダーで日付を選びます。</li><li>勤怠枠のビルアイコンで定型勤務を登録。＋で時刻や休憩を手入力できます。</li><li>布団（ベッド）アイコンから休み・半休・時間休を登録します。</li><li>日別詳細を左へスワイプで翌日、右へスワイプで前日。矢印でも移動できます。</li></ol>'],
- ['2. 交通費・経費','<ol><li>交通費テンプレートをタップすると選択日に保存されます。</li><li>設定の「交通費テンプレート」で3件の名前・区間・金額を編集できます。往復は片道運賃の2倍です。</li><li>＋から手入力。経費は内容・金額・必要に応じて領収書を登録します。</li><li>同一明細の二重登録を防ぎます。用途「事務所通勤」の電車テンプレートは1日1経路です。</li></ol>'],
+ ['2. 交通費・経費','<ol><li>交通費テンプレートをタップすると選択日に保存されます。未設定・登録済み・利用不可のボタンは表示せず、登録結果は明細で確認できます。</li><li>設定の「交通費テンプレート」で3件の名前・区間・金額を編集できます。往復は片道運賃の2倍です。</li><li>＋から手入力。経費は内容・金額・必要に応じて領収書を登録します。</li><li>同一明細の二重登録を防ぎます。用途「事務所通勤」の電車テンプレートは1日1経路です。</li></ol>'],
  ['3. 勤怠・休暇グラフ','<p>勤怠タブでは日付別に出勤から退勤までの帯と休暇帯を表示します。棒に重ねた文字は実働・休憩・早出・残業・休暇の記録です。休憩の正確な位置は未記録のため棒に描きません。翌日退勤がある月は時間軸を延長します。未登録の日も表示し、日付からカレンダー、＋から入力画面を開けます。</p><p>半休・時間休は休暇開始・終了時刻を勤務と別に設定します。勤務中の休憩と休暇中の休憩を分けて入力し、休暇帯と重なる勤務は実働から除外します。残日数や給与は計算しません。</p>'],
  ['4. 選択追加・一括編集','<ol><li>カレンダーの年月横の「選択追加」を開きます。</li><li>定型勤務、交通費テンプレート、または両方を選びます。</li><li>対象日をチェックして登録。実際に勤務・移動した日だけ選びます。祝日は自動判定せず、既存記録は上書きしません。</li><li>一覧ではチェックボックスで明細を選択し、一括編集・削除できます。交通費と経費は日別にまとめています。</li></ol>'],
- ['5. 月末のExcel出力','<ol><li>出力タブで開始日・終了日を指定します。表示月・今月・先月・全期間からも設定できます。</li><li>勤怠・交通費・経費のうち必要な項目だけにチェックを入れます。件数・合計を確認し、必要に応じて入力途中を除外します。</li><li>選択した項目を一括出力すると、チェックした項目だけが1つのExcelの別シートに出力されます。1項目だけ選べば1シートです。</li><li>PCで作業する場合は同期、またはスマホでJSONバックアップを保存しPCで復元します。</li><li>現在はセルへの一覧出力です。会社指定書式への自動転記、給与・法定割増の計算は未対応です。領収書の画像はExcelに埋め込まず、登録有無とファイル名を記載します。</li></ol>'],
+ ['5. 月末のExcel出力','<ol><li>出力タブで開始日・終了日を指定します。表示月・今月・先月・選択日・全期間からも設定できます。</li><li>勤怠・交通費・経費のうち必要な項目だけにチェックを入れます。件数・合計を確認し、必要に応じて入力途中を除外します。「内容確認」で選んだ期間と項目のExcel明細・列を確認できます。</li><li>選択した項目を一括出力すると、チェックした項目だけが1つのExcelの別シートに出力されます。1項目だけ選べば1シートです。</li><li>PCで作業する場合は同期、またはスマホでJSONバックアップを保存しPCで復元します。</li><li>現在はセルへの一覧出力です。会社指定書式への自動転記、給与・法定割増の計算は未対応です。領収書の画像はExcelに埋め込まず、登録有無とファイル名を記載します。</li></ol>'],
  ['6. 保存・端末間共有','<p>標準は端末内保存です。アプリを閉じても記録は残りますが、ブラウザのデータ削除や故障に備えバックアップを保管してください。クラウド自動同期は会社が許可したSupabase環境を接続した場合のみ利用できます。業務情報・領収書は許可された保存先で管理してください。</p>'],
  ['7. 共有・アプリ更新','<p>上部の共有ボタンで開発状況、概要、精算明細をコピーできます。内容を確認してチャットに貼り付けてください。最新版は設定の「アプリ情報」から読み込めます。通常の更新では保存済み記録を削除しません。</p>']
  ];return settingsGroupStart('help','使い方','7項目')+help.map(([title,body])=>`<details class="help-section"><summary>${esc(title)}</summary>${body}</details>`).join('')+'</div></details>'
 }
 function saveDesign(form){const d=normalizeDesign(formValues(form));if(!commit({...db,prefs:{...db.prefs,design:d}},'デザインを保存しました',false))return false;render();return true}
 function resetDesign(){if(!commit({...db,prefs:{...db.prefs,design:{...DESIGN_DEFAULT}}},'初期配色に戻しました',false))return false;render();return true}
+function previewCell(cell){
+ const style=cell&&typeof cell==='object'&&'value'in cell?cell.style:0,v=cell&&typeof cell==='object'&&'value'in cell?cell.value:cell;
+ if(v==null||v==='')return '';
+ if(typeof v!=='number'||!Number.isFinite(v))return String(v);
+ if(style===2)return new Date(Date.UTC(1899,11,30)+Math.round(v)*86400000).toISOString().slice(0,10).replace(/-/g,'/');
+ if(style===3||style===4){const n=Math.round(v*1440),hours=Math.floor(n/60);return (style===3?pad(hours):String(hours))+':'+pad(n%60)}
+ if(style===5)return v.toLocaleString('ja-JP');
+ return String(v)
+}
+function exportPreviewPage(sheet,page,size=25){
+ const count=sheet.rows.length,pages=Math.max(1,Math.ceil(count/size)),index=Math.max(0,Math.min(pages-1,Number.isInteger(page)?page:0)),start=index*size,end=Math.min(start+size,count);
+ return {index,pages,start,end,count,rows:sheet.rows.slice(start,end)}
+}
+function exportPreviewMarkup(sheet,page){
+ const p=exportPreviewPage(sheet,page);
+ const table=`<div class="export-preview-scroll" tabindex="0" aria-label="${esc(sheet.name+'の出力明細')}"><table class="export-preview-table"><thead><tr>${sheet.header.map(x=>'<th scope="col">'+esc(x)+'</th>').join('')}</tr></thead><tbody>${p.rows.map(row=>'<tr>'+row.map(cell=>'<td>'+esc(previewCell(cell))+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
+ return `<div class="export-preview-caption">${p.count?p.start+1+'–'+p.end+' / '+p.count+'件':'0件（見出しのみ）'} ・ ${sheet.header.length}列</div>${table}${p.pages>1?`<div class="export-preview-pager"><button class="mini" data-action="export-preview-page" data-delta="-1" ${p.index===0?'disabled':''}>‹ 前へ</button><span>${p.index+1} / ${p.pages}</span><button class="mini" data-action="export-preview-page" data-delta="1" ${p.index===p.pages-1?'disabled':''}>次へ ›</button></div>`:''}`
+}
+function showExportPreview(){
+ const state=exportPreviewState;if(!state)return false;
+ const sheet=state.sheets[state.index];if(!sheet)return false;
+ const range=state.range,tabs=state.sheets.map((sh,i)=>`<button type="button" class="mini ${i===state.index?'blue':''}" data-action="export-preview-sheet" data-index="${i}" aria-pressed="${i===state.index}">${esc(sh.name)}</button>`).join('');
+ dialogOpen('Excel出力内容',`<div class="export-preview-caption">${esc(range.from)} ～ ${esc(range.to)} / ${state.sheets.length}シート</div><div class="export-preview-tabs">${tabs}</div>${exportPreviewMarkup(sheet,state.page)}<div class="export-preview-caption">横スクロールで全列を確認できます。</div>`,`<button class="btn secondary" data-action="close">閉じる</button>`);
+ return true
+}
+function openExportPreview(form=$('#exportform')){
+ if(!updateExportPreview(form))return false;
+ const q=exportScope(),x=exportSummary(q);
+ exportPreviewState={sheets:x.kinds.map(k=>sheetRows(k,q)),range:x.range,index:0,page:0};
+ return showExportPreview()
+}
+function selectExportPreviewSheet(i){
+ if(!exportPreviewState||!Number.isInteger(i)||i<0||i>=exportPreviewState.sheets.length)return false;
+ exportPreviewState={...exportPreviewState,index:i,page:0};return showExportPreview()
+}
+function moveExportPreviewPage(delta){
+ if(!exportPreviewState||![-1,1].includes(delta))return false;
+ const st=exportPreviewState,p=exportPreviewPage(st.sheets[st.index],st.page+delta);
+ exportPreviewState={...st,page:p.index};return showExportPreview()
+}
+function openPresetSettings(){
+ settingsOpen.add('presets');changeTab('settings');
+ const el=app.querySelector('[data-setting-key="presets"]');
+ if(el){el.open=true;el.scrollIntoView?.({block:'start',behavior:'auto'})}
+}
 // Event delegation and initialization.
 document.addEventListener('pointerdown',startDaySwipe,{capture:true,passive:true});document.addEventListener('pointermove',moveDaySwipe,{passive:true});document.addEventListener('pointerup',finishDaySwipe,{passive:false});document.addEventListener('pointercancel',cancelDaySwipe,{passive:true});document.addEventListener('click',suppressSwipeClick,true);
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-action]');if(!b||b.disabled)return;const a=b.dataset.action;try{switch(a){
@@ -899,7 +968,7 @@ case 'reverse-route':{const f=$('#editor'),from=f.elements.from.value,to=f.eleme
 case 'fare-search':{const v=editorValues();if(!v?.data.from||!v?.data.to){setDialogError('出発地と到着地を入力してください。');break}const q=`${v.data.from} ${v.data.to} 電車 運賃 ${v.date}`;window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener,noreferrer');break}
 case 'receipt-pick':$('#receiptfile').click();break;case 'receipt-camera':$('#receiptcamera').click();break;case 'receipt-remove':editContext.receipt=null;renderReceipt();scheduleDraft();break;case 'receipt-download':{const r=editContext?.receipt;if(r){const b=await(await fetch(r.data)).blob();download(b,r.name)}break}
 case 'bulk-edit':if(chosen.size)openBulk();break;case 'bulk-preset':if(chosen.size&&confirm(`${chosen.size}件を定型勤務に変更しますか？`))bulkSave(true);break;case 'bulk-delete':if(chosen.size&&confirm(`${chosen.size}件を削除しますか？`)){const next={...db,records:{...db.records}};let n=0;for(const id of chosen){const r=next.records[id];if(r&&!r.deleted){next.records[id]={...r,data:{},deleted:true,updatedAt:stamp()};n++}}if(commit(next,`${n}件削除しました`)){chosen.clear();render()}}break;case 'clear-selection':chosen.clear();$('#listbody').innerHTML=renderListBody();break;case 'range-work':openRange();break;
-case 'share-open':openShare();break;case 'share-settlement':openShare('settlement');break;case 'share-mode':setShareMode(b.dataset.mode);break;case 'reload-app':await updateApp(true);break;case 'copy-settlement':await copyReport(true,settlementText());break;case 'copy-report':await copyReport(true);break;case 'copy-summary':await copyReport(false);break;case 'copy-report-fallback':await copyReport(true,$('#reporttext')?.value??'');break;case 'export-range':exportPreset(b.dataset.range);break;case 'export-pick':exportPick(b.dataset.pick);break;case 'backup':saveBackup();break;case 'import':$('#importfile').click();break;case 'sync':await syncNow(true);break;case 'signout':await signOut();break;
+case 'share-open':openShare();break;case 'share-settlement':openShare('settlement');break;case 'share-mode':setShareMode(b.dataset.mode);break;case 'reload-app':await updateApp(true);break;case 'copy-settlement':await copyReport(true,settlementText());break;case 'copy-report':await copyReport(true);break;case 'copy-summary':await copyReport(false);break;case 'copy-report-fallback':await copyReport(true,$('#reporttext')?.value??'');break;case 'export-preview-open':openExportPreview();break;case 'export-preview-sheet':selectExportPreviewSheet(Number(b.dataset.index));break;case 'export-preview-page':moveExportPreviewPage(Number(b.dataset.delta));break;case 'preset-settings-open':openPresetSettings();break;case 'export-range':exportPreset(b.dataset.range);break;case 'export-pick':exportPick(b.dataset.pick);break;case 'backup':saveBackup();break;case 'import':$('#importfile').click();break;case 'sync':await syncNow(true);break;case 'signout':await signOut();break;
 }}catch(err){if(dlg.open)setDialogError(err.message);else toast(err.message)}});
 document.addEventListener('submit',async e=>{const f=e.target;if(!['editor','copyform','bulkform','rangeform','prefsform','cloudform','batchform','travelpresetsform','designform','exportform'].includes(f.id))return;e.preventDefault();if(f.id==='exportform')exportSelected(f);if(f.id==='travelpresetsform')saveTravelPresets(f);if(f.id==='designform')saveDesign(f);if(f.id==='batchform')saveBatch(f);if(f.id==='editor')editorSave();if(f.id==='copyform')saveDateCopy();if(f.id==='bulkform')bulkSave();if(f.id==='rangeform')rangeSave();if(f.id==='prefsform'){const v=formValues(f),p={...db.prefs,name:v.name.trim(),start:v.start,end:v.end,breakMin:Number(v.breakMin),homeStation:v.homeStation.trim()};const d={...defaultAttendance(),start:p.start,end:p.end,breakMin:p.breakMin,nextDay:toMin(p.end)<=toMin(p.start)};const err=validateRecord('attendance',today(),d);if(err){toast(err);return}const rec=freezeLegacySchedules(p);if(commit({...db,prefs:p,records:rec},'設定を保存しました',rec!==db.records))render()}if(f.id==='cloudform')await connectCloud(f)});
 document.addEventListener('input',e=>{if(e.target.closest('#exportform')){updateExportPreview();return}if(e.target.id==='travel-history-search'){refreshTravelSearch(true);return}if(e.target.id==='search'){search=e.target.value;$('#listbody').innerHTML=renderListBody();return}if(e.target.closest('#editor')){if(editContext.kind==='travel'&&['from','to','mode','vendor','location','route'].includes(e.target.name)){const f=$('#editor');f.elements.unitFare.value='';if(e.target.name==='mode'&&isFlatTravel({mode:f.elements.mode.value}))f.elements.trip.value='片道'}if(['start','end'].includes(e.target.name)&&editContext.kind==='attendance'){const f=$('#editor');if(f.elements.start.value&&f.elements.end.value)f.elements.nextDay.checked=toMin(f.elements.end.value)<toMin(f.elements.start.value)}updateCalc();scheduleDraft()}});
