@@ -67,4 +67,13 @@ revoke all on function public.merge_work_records(jsonb) from public,anon,authent
 revoke all on function public.merge_app_preferences(text,jsonb) from public,anon,authenticated;
 grant execute on function public.merge_work_records(jsonb) to authenticated;
 grant execute on function public.merge_app_preferences(text,jsonb) to authenticated;
+-- If the dashboard installed the automatic RLS event-trigger helper,
+-- keep the trigger but do not expose direct function execution to API users.
+do $
+begin
+ if to_regprocedure('public.rls_auto_enable()') is not null then
+  revoke execute on function public.rls_auto_enable() from public,anon,authenticated;
+ end if;
+end;
+$;
 commit;
