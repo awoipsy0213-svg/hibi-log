@@ -722,7 +722,7 @@ function fareHints(d){
  let out='';
  if(currentAuto){out=`<div class="fare-db-result">公式きっぷ運賃：${yen(autoInfo.amount)}<small>${esc(providerInfo(autoInfo.provider)?.label||'ODPT')}・取得 ${esc(new Date(autoInfo.retrievedAt).toLocaleDateString('ja-JP'))}（実際の経路を確認）</small></div>`}
  else if(rows.length){
-  out=`<details class="details"><summary>公式きっぷ運賃の候補（${rows.length}件）</summary><div class="fare-db-result"><small>実際の経路・利用日の運賃を確認してください。古いデータ・手動取込・経路不明の候補は自動入力しません。</small><div class="pills">${rows.slice(0,30).map((r,i)=>`<button class="pill" type="button" data-action="ticket-fare" data-index="${i}">${yen(r.amount)} ${esc(ticketRouteLabel(r))}<small>取得／取込 ${esc(new Date(r.retrievedAt).toLocaleDateString('ja-JP'))}${r.safe?'':'・要確認'}</small></button>`).join('')}</div>${rows.length>30?'<small>候補が多いため先頭30件のみ表示。経路を確認して手入力してください。</small>':''}</div></details>`
+  out=`<details class="details"><summary>公式きっぷ運賃の候補（${rows.length}件）</summary><div class="fare-db-result"><small>実際の経路・利用日の運賃を確認してください。過去・未来の日付、古いデータ・手動取込・経路不明の候補は自動入力しません。発行日は運賃の適用開始日とはみなしません。</small><div class="pills">${rows.slice(0,30).map((r,i)=>`<button class="pill" type="button" data-action="ticket-fare" data-index="${i}">${yen(r.amount)} ${esc(ticketRouteLabel(r))}<small>取得／取込 ${esc(new Date(r.retrievedAt).toLocaleDateString('ja-JP'))}${r.safe?'':'・要確認'}</small></button>`).join('')}</div>${rows.length>30?'<small>候補が多いため先頭30件のみ表示。経路を確認して手入力してください。</small>':''}</div></details>`
  }else if(d.unitFare===''){out=`<div class="fare-db-message">${fareSnapshots.length?'公式データに直通の一致区間なし。乗継割引・未収録区間は要確認。':'公式運賃未取得。設定 → 運賃データベースで取得できます。'}</div>`}
  if(prior.length&&d.unitFare==='')out+=`<div class="muted">過去の同区間の金額（きっぷ運賃か要確認）</div><div class="pills">${prior.map(n=>`<button class="pill" type="button" data-action="fare-history" data-fare="${n}">${yen(n)}</button>`).join('')}</div>`;
  box.innerHTML=out
@@ -1233,9 +1233,9 @@ function findTicketFares(data,date,now=new Date()){
  if(!from||!to)return [];
  const current=dateKey(now),nowMs=now.getTime(),results=[],seen=new Set();
  for(const a of from)for(const b of to)for(const r of farePairIndex.get(a+'|'+b)||[]){
-  if(r.issued&&r.issued>date||r.validUntil&&r.validUntil.slice(0,10)<date)continue;
+  if(r.validUntil&&r.validUntil.slice(0,10)<date)continue;
   const age=nowMs-Date.parse(r.retrievedAt),fresh=age>=0&&age<=FARE_STALE,routeSpecified=!!hText(data.route);
-  const safe=fresh&&r.origin==='download'&&date<=current&&(date===current||!!r.issued&&r.issued<=date)&&(!r.validUntil||Date.parse(r.validUntil)>=nowMs)&&!r.via.length&&!r.lines.length&&!routeSpecified;
+  const safe=fresh&&r.origin==='download'&&date===current&&(!r.validUntil||Date.parse(r.validUntil)>=nowMs)&&!r.via.length&&!r.lines.length&&!routeSpecified;
   const key=JSON.stringify([r.provider,r.amount,r.from,r.to,r.via,r.lines,r.issued,r.validUntil]);if(seen.has(key))continue;seen.add(key);
   results.push({...r,safe})
  }
@@ -1243,7 +1243,7 @@ function findTicketFares(data,date,now=new Date()){
 }
 function uniqueAutoTicket(rows){
  if(!rows.length||rows.some(r=>!r.safe))return null;
- const distinct=new Set(rows.map(r=>r.provider+'|'+r.amount));
+ const distinct=new Set(rows.map(r=>r.provider+'|'+r.amount+'|'+r.from+'|'+r.to));
  return distinct.size===1?rows[0]:null
 }
 function ticketRouteLabel(r){
