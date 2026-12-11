@@ -252,6 +252,28 @@
  .toast{bottom:24px;left:calc(50% + var(--pc-sidebar)/2);max-width:calc(100% - var(--pc-sidebar) - 40px)}
 }
 
+
+/* Responsive follow-up: override older compact calendar rules with equal specificity. */
+@media(max-width:759px){
+ .calendar-layout .compactday .actionicon,.calendar-layout .daynav .actionicon{width:44px;min-width:44px;height:44px;min-height:44px}
+ .calendar-layout .preset-number{width:44px;min-width:44px;height:44px;min-height:44px}
+ .calendar-layout .daynav{flex:none}
+ .calendar-layout .travel-head .sectionactions{min-width:0}
+ .calhead{flex-wrap:wrap}
+ .compact-list-panel .toolbar .search{flex-basis:100%}
+ .filterlabel{min-height:44px}
+ .export-preview-scroll{max-width:100%}
+}
+@media(min-width:1024px){
+ .calendar-layout .compactday .actionicon,.calendar-layout .daynav .actionicon{width:44px;min-width:44px;height:44px;min-height:44px}
+ .calendar-layout .preset-number{width:44px;min-width:44px;height:44px;min-height:44px}
+ .timeline-row .pc-timeline-number{font-size:13px}
+ .timeline-track .timeline-mainline{overflow-wrap:anywhere}
+ .compact-list-panel .sectionhead h2{font-size:21px}
+ .export-preview-scroll{max-height:min(60vh,600px)}
+ dialog:has(.export-preview-scroll){width:min(calc(100% - 40px),1200px)}
+}
+
 </style>
 </head>
 <body>

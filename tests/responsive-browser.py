@@ -1,0 +1,211 @@
+"""Isolated real-browser regression checks. Never uses production data or credentials."""
+import argparse
+import io
+import json
+import os
+from pathlib import Path
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import zipfile
+import xml.etree.ElementTree as ET
+
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT / "test-results" / "responsive"
+WIDTHS = (375, 390, 768, 1024, 1440)
+HEIGHT = 900
+
+class Handler(SimpleHTTPRequestHandler):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(ROOT), **kwargs)
+    def log_message(self, *args):
+        pass
+
+def check_width(page, width, screen, checks):
+    state = page.evaluate("""() => ({
+      width: innerWidth,
+      scroll: document.documentElement.scrollWidth,
+      nav: document.querySelector('.nav').getBoundingClientRect().toJSON(),
+      main: document.querySelector('.wrap').getBoundingClientRect().toJSON(),
+      settings: getComputedStyle(document.querySelector('.pc-nav-only')).display,
+      pcCell: document.querySelector('.pc-timeline-cell') &&
+              getComputedStyle(document.querySelector('.pc-timeline-cell')).display
+    })""")
+    assert state["width"] == width, (width, state)
+    assert state["scroll"] <= width + 1, (screen, width, "page overflow", state["scroll"])
+    if width >= 1024:
+        assert state["nav"]["x"] == 0 and state["nav"]["height"] >= HEIGHT - 2, state
+        assert state["main"]["left"] >= state["nav"]["right"] - 1, state
+        assert state["settings"] != "none", state
+        if screen == "attendance":
+            assert state["pcCell"] != "none", state
+    else:
+        assert state["nav"]["bottom"] >= HEIGHT - 2 and state["nav"]["height"] < 120, state
+        assert state["settings"] == "none", state
+        if screen == "attendance":
+            assert state["pcCell"] == "none", state
+    checks.append(f"{width}px {screen}: layout and viewport")
+
+def tab(page, name):
+    page.locator(f'#nav [data-tab="{name}"]').click()
+
+def open_settings(page, width):
+    if width >= 1024:
+        page.locator("#nav .pc-nav-only").click()
+    else:
+        page.locator('.top [data-action="settings"]').click()
+
+def save_editor(page):
+    page.locator('button[type="submit"][form="editor"]').click()
+    expect(page.locator("#dialog")).not_to_be_visible()
+
+def run(browser, base_url):
+    checks = []
+    errors = []
+    context = browser.new_context(
+        viewport={"width": 390, "height": HEIGHT},
+        timezone_id="Asia/Tokyo",
+        accept_downloads=True,
+        service_workers="block",
+    )
+    # The test app is local. No request may reach the production API.
+    def handle(route):
+        if route.request.url.startswith(base_url + "/") or route.request.url.startswith(("blob:", "data:")):
+            route.continue_()
+        else:
+            route.abort()
+    context.route("**/*", handle)
+    page = context.new_page()
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    try:
+        page.goto(base_url + "/index.html")
+        expect(page.locator(".release-label")).to_have_text("v1.20.0")
+        expect(page.locator(".calendar-layout")).to_be_visible()
+        date = page.evaluate("today()")
+        page.locator('#daypanel [data-action="quick-work"]').click()
+        expect(page.locator('#daypanel [data-action="edit"][data-id^="a:"]')).to_be_visible()
+        checks.append("mobile quick attendance registration")
+        page.locator('#daypanel [data-action="edit"][data-id^="a:"]').click()
+        editor = page.locator("#editor")
+        editor.locator('[name="start"]').fill("09:00")
+        editor.locator('[name="end"]').fill("19:00")
+        editor.locator('[name="breakMin"]').fill("60")
+        editor.locator('[name="project"]').fill("Responsive test")
+        editor.locator('[name="workReason"]').fill("Test")
+        editor.locator('[name="note"]').fill("resize draft")
+        for width in (1440, 375, 1024, 390):
+            page.set_viewport_size({"width": width, "height": HEIGHT})
+            expect(editor.locator('[name="end"]')).to_have_value("19:00")
+            expect(editor.locator('[name="note"]')).to_have_value("resize draft")
+            expect(page.locator("#calculated")).to_have_text("9h")
+            box = page.locator("#dialog").bounding_box()
+            assert box and box["x"] >= -1 and box["x"] + box["width"] <= width + 1
+        checks.append("editor values and calculated hours survive resize")
+        save_editor(page)
+        page.locator('#daypanel [data-action="add"][data-kind="travel"]').click()
+        editor.locator('[name="from"]').fill("Station A")
+        editor.locator('[name="to"]').fill("Station B")
+        editor.locator('[name="trip"]').select_option("往復")
+        editor.locator('[name="unitFare"]').fill("230")
+        save_editor(page)
+        page.locator('#daypanel [data-action="add"][data-kind="expense"]').click()
+        editor.locator('[name="content"]').fill("Test expense")
+        editor.locator('[name="amount"]').fill("500")
+        save_editor(page)
+        checks.append("travel and expense registration")
+        for width in WIDTHS:
+            page.set_viewport_size({"width": width, "height": HEIGHT})
+            for name in ("calendar", "attendance", "travel", "expense", "export"):
+                tab(page, name)
+                page.locator("#app").wait_for(state="visible")
+                check_width(page, width, name, checks)
+                if name == "calendar" and width < 760:
+                    for button in page.locator("#daypanel .actionicon").all():
+                        if button.is_visible():
+                            box = button.bounding_box()
+                            assert box["height"] >= 44 and box["width"] >= 44, (width, box)
+                    checks.append(f"{width}px calendar touch targets")
+                if name == "attendance":
+                    expect(page.locator(f'.timeline-row [data-id="a:{date}"][data-action="edit"]')).to_be_visible()
+                    if width >= 1024:
+                        expect(page.locator(".pc-timeline-head").first).to_be_visible()
+                        expect(page.locator(".pc-timeline-cell").filter(has_text="Responsive test")).to_be_visible()
+                if name == "export":
+                    expect(page.locator("#export-submit")).to_be_visible()
+                if width in (390, 1440):
+                    page.screenshot(path=str(OUT / f"{width}-{name}.png"))
+            open_settings(page, width)
+            check_width(page, width, "settings", checks)
+            page.locator('[data-setting-key="input"] > summary').click()
+            check_width(page, width, "settings-open", checks)
+            page.locator('[data-setting-key="input"] > summary').click()
+        page.set_viewport_size({"width":1440,"height":HEIGHT})
+        tab(page, "attendance")
+        page.locator("#search").fill("Responsive test")
+        expect(page.locator(".timeline-row")).to_have_count(1)
+        page.locator(".timeline-row .rowcheck").check()
+        expect(page.locator('[data-action="bulk-edit"]')).to_be_visible()
+        page.set_viewport_size({"width":390,"height":HEIGHT})
+        expect(page.locator("#search")).to_have_value("Responsive test")
+        expect(page.locator(".timeline-row .rowcheck")).to_be_checked()
+        page.locator('[data-action="clear-selection"]').click()
+        checks.append("search and bulk selection survive resize")
+        tab(page,"export")
+        page.locator('[data-action="export-range"][data-range="current"]').click()
+        page.locator("#export-preview").click()
+        expect(page.locator(".export-preview-scroll")).to_be_visible()
+        page.set_viewport_size({"width":1440,"height":HEIGHT})
+        expect(page.locator(".export-preview-scroll")).to_be_visible()
+        assert page.locator("#dialog").bounding_box()["width"] > 900
+        page.locator("#dialog .dialoghead [data-action='close']").click()
+        with page.expect_download() as info:
+            page.locator("#export-submit").click()
+        download = info.value
+        assert download.suggested_filename.endswith(".xlsx")
+        with zipfile.ZipFile(download.path()) as workbook:
+            assert workbook.testzip() is None
+            sheetfiles = sorted(n for n in workbook.namelist() if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+            assert len(sheetfiles) == 3, sheetfiles
+            for filename in sheetfiles:
+                ET.fromstring(workbook.read(filename))
+            content = b" ".join(workbook.read(n) for n in sheetfiles)
+            assert b"Responsive test" in content and b"Test expense" in content
+        checks.append("Excel preview and actual three-sheet XLSX download")
+        with page.expect_download() as info:
+            page.locator('[data-action="backup"]').click()
+        payload = json.loads(Path(info.value.path()).read_text(encoding="utf-8"))
+        assert len(payload["records"]) == 3
+        checks.append("JSON backup actual download")
+        page.reload()
+        expect(page.locator('#daypanel [data-action="edit"][data-id^="a:"]')).to_be_visible()
+        tab(page,"attendance")
+        expect(page.locator(".pc-timeline-cell").filter(has_text="Responsive test")).to_be_visible()
+        checks.append("saved data survives page reload")
+        assert not errors, errors
+        print(json.dumps({"passed": len(checks), "checks": checks}, ensure_ascii=False, indent=2))
+    except Exception:
+        page.screenshot(path=str(OUT / "failure.png"), full_page=True)
+        raise
+    finally:
+        context.close()
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--chromium", default=None, help="Optional system Chromium executable")
+    args = parser.parse_args()
+    OUT.mkdir(parents=True, exist_ok=True)
+    server = ThreadingHTTPServer(("127.0.0.1",0), Handler)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with sync_playwright() as p:
+            opts = {"headless": True}
+            if args.chromium:
+                opts["executable_path"] = args.chromium
+            browser = p.chromium.launch(**opts)
+            try:
+                run(browser, f"http://127.0.0.1:{server.server_port}")
+            finally:
+                browser.close()
+    finally:
+        server.shutdown()
