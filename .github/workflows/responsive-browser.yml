@@ -7,13 +7,6 @@ on:
       - 'sw.js'
       - 'tests/**'
       - '.github/workflows/responsive-browser.yml'
-  push:
-    branches: ['feature/responsive-ui-v1.20.0']
-    paths:
-      - 'index.html'
-      - 'sw.js'
-      - 'tests/**'
-      - '.github/workflows/responsive-browser.yml'
 permissions:
   contents: read
 concurrency:
@@ -21,7 +14,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   chromium:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
