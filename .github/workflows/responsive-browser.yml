@@ -1,0 +1,44 @@
+name: Responsive browser regression
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'index.html'
+      - 'sw.js'
+      - 'tests/**'
+      - '.github/workflows/responsive-browser.yml'
+permissions:
+  contents: read
+concurrency:
+  group: responsive-browser-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  chromium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Existing logic regression tests
+        run: |
+          node tests/cloud-sync.test.mjs
+          node tests/responsive-ui.test.mjs
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install pinned test dependency
+        run: |
+          python -m pip install playwright==1.57.0
+          python -m playwright install --with-deps chromium
+      - name: Real browser tests
+        run: python tests/responsive-browser.py
+      - name: Upload test screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: responsive-browser-screenshots
+          path: test-results/responsive/
+          retention-days: 7
+          if-no-files-found: ignore
