@@ -153,14 +153,113 @@
 
 .attendance-metrics{margin-bottom:5px}.attendance-metrics .metric .submetric{line-height:1.15}.paid-grant-grid{display:grid;grid-template-columns:minmax(0,1fr) 80px;gap:3px 10px;align-items:center}.paid-grant-grid .field{display:contents}.paid-grant-grid .field>span{font-size:12px;color:var(--ink)}.paid-grant-grid input{min-width:0;width:100%;min-height:40px;text-align:right}.paid-plan-card{border:1px solid var(--line);border-radius:9px;padding:8px;margin-top:8px}.paid-plan-card>summary{font-size:13px;font-weight:700;cursor:pointer;min-height:38px;display:flex;align-items:center;gap:6px;list-style:none}.paid-plan-card>summary::-webkit-details-marker{display:none}.paid-plan-card>summary::after{content:'›';margin-left:auto;color:var(--muted);font-size:20px}.paid-plan-card[open]>summary::after{content:'⌄'}.paid-leave-status{font-variant-numeric:tabular-nums}.paid-leave-status small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.paid-leave-details{font-size:11px;line-height:1.6;color:var(--muted)}.paid-plan-card .fields{margin-top:4px}
 .sync-status-button{border:1px solid var(--line);border-radius:9px;min-height:36px;padding:5px 7px;background:var(--card);max-width:112px;overflow:hidden;text-overflow:ellipsis}.sync-status-button[data-tone="warning"]{color:var(--orange)}.sync-status-button[data-tone="error"]{color:var(--red)}.sync-status-button[data-tone="success"]{color:var(--green)}.sync-detail{white-space:pre-line;overflow-wrap:anywhere;line-height:1.65}.sync-reload{margin-top:8px}.sync-reload[hidden]{display:none}.settings-dirty-note{color:var(--orange)}
+
+/* Responsive workspace v1.20.0: visual layout only; no resize-triggered rendering. */
+.pc-only,.navbtn.pc-nav-only{display:none}
+@media(max-width:759px){
+ .wrap{padding-bottom:calc(86px + var(--safe))}
+ .navbtn{min-height:54px}
+ .toast{bottom:calc(86px + var(--safe))}
+ .calendar-layout .calgrid .day:not(.blank){min-height:44px}
+ .calendar-layout .monthnav .mini,.calendar-layout .calendar-select-add,.toolbar .mini,.bulkactions .mini,.export-presets .mini{min-height:44px}
+ .calendar-layout .preset-number{min-width:40px;width:40px;min-height:44px;height:44px}
+ .calendar-layout .travel-inline-presets{max-width:100%;flex-wrap:wrap}
+ .calendar-layout .travel-head{gap:3px}
+ .calendar-layout .dayheading h2{white-space:normal;min-width:0}
+ .toolbar .filterlabel{min-height:44px}
+ .timeline-head,.timeline-row{grid-template-columns:42px 19px minmax(0,1fr) 44px;gap:3px}
+ .timeline-row .actionicon,.daily-block .listrow .actionicon{width:44px;min-width:44px;height:44px;min-height:44px}
+ .compactday .sectionactions .actionicon:is([data-action="add"],[data-action="edit"]),.timeline-row .actionicon,.daily-block .listrow .actionicon,.compactday .entry .actionicon{flex-direction:column;gap:0;line-height:1}
+ .compactday .sectionactions .actionicon[data-action="add"]::after,.timeline-row .actionicon[data-action="attendance-add-date"]::after{content:"追加";font-size:10px;font-weight:650}
+ .compactday .sectionactions .actionicon[data-action="edit"]::after,.timeline-row .actionicon[data-action="edit"]::after,.daily-block .listrow .actionicon[data-action="edit"]::after,.compactday .entry .actionicon[data-action="edit"]::after{content:"編集";font-size:10px;font-weight:650}
+ .export-actions .btn{min-height:48px}
+}
+@media(max-width:350px){
+ .timeline-head,.timeline-row{grid-template-columns:36px 18px minmax(0,1fr) 44px;gap:2px}
+ .calendar-layout .preset-number{min-width:34px;width:34px}
+}
+@media(min-width:760px) and (max-width:1023px){
+ .calendar-layout .calgrid .day:not(.blank){min-height:48px}
+ .navbtn{min-height:54px}
+}
+@media(min-width:1024px){
+ :root{--pc-sidebar:clamp(168px,15vw,220px);--pc-header:72px}
+ .pc-only{display:block}
+ .navbtn.pc-nav-only{display:flex}
+ .wrap{max-width:none;margin:0 0 0 var(--pc-sidebar);padding:0 clamp(14px,1.8vw,28px) 32px;min-width:0}
+ .top{min-height:var(--pc-header);padding:12px 0;gap:12px}
+ .topmeta{gap:8px}
+ .topmeta .iconbutton[data-action="settings"]{display:none}
+ .topmeta .sync-status-button{max-width:200px;min-height:40px}
+ .nav{inset:0 auto 0 0;width:var(--pc-sidebar);padding:24px 12px;overflow-y:auto;overscroll-behavior:contain;border:0;border-right:1px solid var(--line);background:var(--card);backdrop-filter:none}
+ .nav::before{content:"メニュー";display:block;padding:4px 12px 16px;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.06em}
+ .navinner{display:flex;flex-direction:column;gap:7px;max-width:none;margin:0}
+ .navbtn{flex-direction:row;justify-content:flex-start;gap:10px;padding:10px 12px;min-height:48px;font-size:14px;text-align:left}
+ .navbtn svg,.sidebar-gear{width:22px;height:22px;flex:none}
+ .sidebar-gear{display:grid;place-items:center;font-size:21px;line-height:1}
+ .navbtn.pc-nav-only{margin-top:12px}
+ .panel{padding:18px}
+ .calendar-layout{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+ .calendar-layout .calgrid .day:not(.blank){min-height:clamp(68px,6vw,90px)}
+ .calendar-layout #daypanel .daycard{padding:12px;margin-top:10px}
+ .calendar-layout .dayheading{margin-bottom:8px}
+ .calendar-layout .entrytext strong,.daily-block .listmain strong{font-size:14px}
+ .calendar-layout .entrytext small,.daily-block .listmain small{font-size:12px}
+ .attendance-metrics{gap:10px;margin:10px 0}
+ .attendance-metrics .metric{padding:12px 8px}
+ .attendance-metrics .metric small{font-size:12px}
+ .attendance-metrics .metric strong{font-size:24px}
+ .attendance-metrics .metric.paid strong.long{font-size:18px}
+ .attendance-metrics .metric.paid small.submetric{font-size:11px}
+ .compact-list-panel .toolbar{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;margin:12px 0}
+ .compact-list-panel .toolbar .search{min-width:0}
+ .timeline{gap:0;margin-top:8px}
+ .timeline-head,.timeline-row{grid-template-columns:52px 24px minmax(0,1.6fr) minmax(0,.8fr) 52px 64px minmax(0,.75fr) minmax(0,1fr) 72px;gap:8px}
+ .timeline-head{position:sticky;top:var(--pc-header);z-index:3;background:var(--card);box-shadow:0 1px 0 var(--line);font-size:11px;font-weight:700;padding:8px 0;min-height:32px}
+ .timeline-axis{font-size:10px}
+ .timeline-row{min-height:56px;padding:5px 0}
+ .timeline-row .timeline-date{font-size:14px}
+ .timeline-row .timeline-date small{font-size:11px}
+ .timeline-row .rowcheck{width:20px;height:20px;justify-self:center}
+ .timeline-track{min-height:44px}
+ .timeline-overlay{min-height:42px}
+ .timeline-mainline{font-size:13px;line-height:1.3}
+ .timeline-overlay .worked,.timeline-overlay small{display:none}
+ .pc-timeline-cell,.pc-timeline-head{min-width:0;overflow-wrap:anywhere}
+ .pc-timeline-cell{font-size:12px;line-height:1.4}
+ .pc-timeline-number{font-variant-numeric:tabular-nums;font-weight:650}
+ .pc-timeline-head{font-size:11px}
+ .timeline-row .actionicon,.daily-block .listrow .actionicon{width:100%;min-width:0;height:44px;min-height:44px;gap:4px;font-size:12px;font-weight:650}
+ .timeline-row .actionicon[data-action="edit"]::after,.daily-block .listrow .actionicon[data-action="edit"]::after{content:"編集"}
+ .timeline-row .actionicon[data-action="attendance-add-date"]::after{content:"追加"}
+ .daily-block .listrow{display:grid;grid-template-columns:28px minmax(0,1fr) minmax(84px,140px) 84px;gap:12px;padding:7px 10px;min-height:56px}
+ .daily-block .listrow .rowcheck{width:20px;height:20px;justify-self:center}
+ .daily-block .listrow .listamount{text-align:right;font-size:14px;font-variant-numeric:tabular-nums}
+ .exportgrid{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px}
+ .export-grid-secondary{gap:14px}
+ .export-select-panel .fields{gap:10px}
+ .export-select-panel .export-presets{gap:6px}
+ .export-select-panel .export-presets .mini{font-size:12px;min-height:44px}
+ .export-actions{grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:8px}
+ .export-actions .btn{min-height:52px;font-size:14px}
+ .export-select-panel .export-submit{font-size:16px;min-height:52px}
+ .settingsgrid{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+ .settings-title{grid-column:1/-1}
+ .settingsgrid>.setting-group{min-width:0}
+ dialog{width:min(calc(100% - 32px),720px);max-height:calc(100dvh - 40px)}
+ .dialoghead,.dialogfoot{padding:12px 18px}
+ .dialogbody{padding:4px 18px 18px}
+ .toast{bottom:24px;left:calc(50% + var(--pc-sidebar)/2);max-width:calc(100% - var(--pc-sidebar) - 40px)}
+}
+
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.19.0</div></div></div><div class="topmeta"><button type="button" class="status sync-status-button" id="status" data-action="cloud-status" aria-label="アカウントと同期状況">端末保存</button><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.20.0</div></div></div><div class="topmeta"><button type="button" class="status sync-status-button" id="status" data-action="cloud-status" aria-label="アカウントと同期状況">端末保存</button><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
 <script>
 'use strict';
-const APP_RELEASE='1.19.0';
+const APP_RELEASE='1.20.0';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
@@ -376,12 +475,23 @@ function timelineTrack(r,scale){
  if(invalid)detail+=(detail?' / ':'')+'入力途中';
  return `<div class="timeline-track${off?' off-track':''}${invalid?' pending-track':''}"><div class="timeline-grid" aria-hidden="true">${scale.ticks.slice(1,-1).map(n=>`<i style="left:${timelinePercent(n,scale)}%"></i>`).join('')}${bands}</div><div class="timeline-overlay"><div class="timeline-mainline">${line}</div>${detail?`<small>${esc(detail)}</small>`:''}</div></div>`
 }
+
+function pcTimelineCells(r){
+ const cell=(value,numeric=false)=>'<span class="pc-only pc-timeline-cell'+(numeric?' pc-timeline-number':'')+'" title="'+esc(value)+'">'+esc(value)+'</span>';
+ if(!r)return cell('—')+cell('—',true)+cell('—',true)+cell('—',true)+cell('—');
+ const d=r.data,off=NONWORK.has(d.type),p=workParts(d);
+ const type=[d.type||'—',off&&d.leaveDays!==''&&d.leaveDays!=null?'休暇 '+d.leaveDays+'日':'',hasPartial(d)?partialLabel(d):'',incomplete(r)?'入力途中':''].filter(Boolean).join(' / ');
+ const rest=off?'—':(d.breakMin??0)+'分';
+ const worked=off?'—':p.worked===null?'未入力':formatMin(p.worked);
+ const extra=off||p.worked===null?'—':p.holiday?'休日 '+formatMin(p.holiday):formatMin(p.late);
+ return cell(type)+cell(rest,true)+cell(worked,true)+cell(extra,true)+cell(d.project||'—');
+}
 function attendanceTimeline(rs){
  const scale=timelineScale(records('attendance',month)),map=new Map(rs.map(r=>[r.date,r]));
  const [y,m]=month.split('-').map(Number),days=new Date(y,m,0).getDate();
  const dates=search.trim()||onlyIncomplete?rs.map(r=>r.date):Array.from({length:days},(_,i)=>month+'-'+pad(i+1));
- const axis=`<div class="timeline-head"><span>日付</span><span></span><div class="timeline-axis">${scale.ticks.map(n=>`<span style="left:${timelinePercent(n,scale)}%">${timelineHour(n)}</span>`).join('')}</div><span></span></div>`;
- return `<div class="timeline"><div class="timeline-legend"><span><i class="sample"></i>勤務帯</span><span><i class="sample leave"></i>休暇帯</span></div>${axis}${dates.length?dates.map(date=>{const r=map.get(date),w=dateFrom(date).getDay();return `<div class="timeline-row${r&&chosen.has(r.id)?' checked':''}${date===today()?' today':''}"><button class="timeline-date ${w===0?'sun':w===6?'sat':''}" data-action="attendance-date" data-date="${date}" aria-label="${esc(jpDate(date)+'の日別詳細')}">${Number(date.slice(8))}<small>(${'日月火水木金土'[w]})</small></button>${r?recordCheck(r):'<span></span>'}${timelineTrack(r,scale)}${r?iconAction('edit','勤怠を編集','edit',`data-id="${esc(r.id)}"`,'soft'):iconAction('plus','勤怠を追加','attendance-add-date',`data-date="${date}"`,'soft')}</div>`}).join(''):'<div class="empty">該当する記録はありません。</div>'}</div>`
+ const axis=`<div class="timeline-head"><span>日付</span><span><span class="pc-only">選択</span></span><div class="timeline-axis" aria-label="勤務時間帯">${scale.ticks.map(n=>`<span style="left:${timelinePercent(n,scale)}%">${timelineHour(n)}</span>`).join('')}</div><span class="pc-only pc-timeline-head">区分</span><span class="pc-only pc-timeline-head">休憩</span><span class="pc-only pc-timeline-head">実働</span><span class="pc-only pc-timeline-head">残業/休日</span><span class="pc-only pc-timeline-head">案件</span><span><span class="pc-only">操作</span></span></div>`;
+ return `<div class="timeline"><div class="timeline-legend"><span><i class="sample"></i>勤務帯</span><span><i class="sample leave"></i>休暇帯</span></div>${axis}${dates.length?dates.map(date=>{const r=map.get(date),w=dateFrom(date).getDay();return `<div class="timeline-row${r&&chosen.has(r.id)?' checked':''}${date===today()?' today':''}"><button class="timeline-date ${w===0?'sun':w===6?'sat':''}" data-action="attendance-date" data-date="${date}" aria-label="${esc(jpDate(date)+'の日別詳細')}">${Number(date.slice(8))}<small>(${'日月火水木金土'[w]})</small></button>${r?recordCheck(r):'<span></span>'}${timelineTrack(r,scale)}${pcTimelineCells(r)}${r?iconAction('edit','勤怠を編集','edit',`data-id="${esc(r.id)}"`,'soft'):iconAction('plus','勤怠を追加','attendance-add-date',`data-date="${date}"`,'soft')}</div>`}).join(''):'<div class="empty">該当する記録はありません。</div>'}</div>`
 }
 function dailyGroupedList(rs,kind){
  if(!rs.length)return '<div class="empty">該当する記録はありません。</div>';
@@ -459,7 +569,11 @@ function exportSelected(form){
  catch(e){const el=$('#export-error');if(el)el.textContent='Excel出力エラー：'+e.message;else toast(e.message);return false}
 }
 function renderSettings(){const p=db.prefs,connected=!!cloud.session;return `<div class="settingsgrid"><div class="settings-title"><h2>設定</h2><button class="mini" data-action="calendar">閉じる</button></div>${settingsGroupStart('input','基本・定型勤務')}<form id="prefsform" class="fields"><label class="field"><span>氏名（Excel出力用・任意）</span><input name="name" value="${esc(p.name)}" maxlength="80" placeholder="氏名"></label><div class="twocol"><label class="field"><span>定型出勤</span><input type="time" name="start" value="${esc(p.start)}" required></label><label class="field"><span>定型退勤</span><input type="time" name="end" value="${esc(p.end)}" required></label></div><label class="field"><span>定型休憩（分）</span><input name="breakMin" type="number" inputmode="numeric" min="0" max="1440" step="1" value="${esc(p.breakMin)}" required></label><label class="field"><span>よく使う出発駅</span><input name="homeStation" value="${esc(p.homeStation)}" maxlength="100" placeholder="例：赤羽"></label><button class="btn full" type="submit">設定を保存</button></form></div></details>${paidLeaveSettings()}${travelPresetSettings()}${fareDatabaseSettings()}${designSettings()}${helpSettings()}${distributionGuide()}${settingsGroupStart('cloud','アカウント・クラウド同期',connected?'接続済み':'未ログイン')}<p>未ログインでは端末内保存。同じSupabase環境・同じアカウントで、スマートフォンとPCを自動同期できます。</p>${connected?`<div class="data-note">ログイン中：${esc(cloud.session.user?.email||'接続済み')}<div class="sync-detail" id="cloud-sync-info" role="status" aria-live="polite">${esc(syncDetails())}</div></div><div class="buttonstack"><button class="btn" data-action="sync">今すぐ同期</button><button class="btn secondary" id="cloud-reauth" data-action="reauth" ${reauthRequired?'':'hidden'}>再ログイン</button><button class="btn secondary" data-action="signout">ログアウト</button></div>`:`<form id="cloudform" class="fields"><p class="muted">Gratri Toolsの日々ログ用アカウントでログインしてください。接続先は設定済みです。</p><label class="field"><span>メールアドレス</span><input type="email" name="email" autocomplete="username" required></label><label class="field"><span>パスワード</span><input type="password" name="password" autocomplete="current-password" required></label><div id="clouderr" class="err" aria-live="polite"></div><button class="btn full" type="submit">ログイン・同期開始</button><details class="help-section"><summary>接続先の詳細設定（通常は変更不要）</summary><label class="field"><span>Supabase Project URL</span><input type="url" name="url" value="${esc(cloudFormConfig(cloud).url)}" placeholder="https://xxxxx.supabase.co" required></label><label class="field"><span>公開用キー（publishable / anon）</span><input name="key" value="${esc(cloudFormConfig(cloud).key)}" autocomplete="off" autocapitalize="off" placeholder="公開用キーのみ" required></label></details></form>`}<button type="button" class="btn secondary full sync-reload" id="cloud-refresh-local" data-action="cloud-refresh-local" ${externalPending?'':'hidden'}>別タブの更新を読み込む</button><div class="data-note">勤怠・交通費・経費・有給・主要設定を同期します。ログアウト後はアカウントの記録を画面に表示しません。共有PCでは個人別のOS・ブラウザプロファイルを使用してください。<br><a href="https://github.com/awoipsy0213-svg/hibi-log/blob/main/README.md#クラウド同期の初期設定" target="_blank" rel="noopener noreferrer">クラウド同期の初期設定</a>。会社の許可を得て利用してください。</div></div></details>${settingsGroupStart('app','アプリ情報','v'+APP_RELEASE)}<div class="buttonstack"><button class="btn outline" data-action="share-open">チャット共有・開発用</button><button class="btn secondary" data-action="reload-app">最新版を読み込む</button></div><p class="muted">保存済み記録を消さずに更新します。</p></div></details>${settingsGroupStart('data','端末データ',records().length+'件')}<p>保存件数：${records().length}件</p><div class="buttonstack"><button class="btn secondary" data-action="backup">バックアップを保存</button><button class="btn secondary" data-action="import">バックアップを復元</button></div><div class="data-note">ブラウザのデータ削除やプライベートブラウズの終了などで記録が失われる場合があります。定期的にバックアップしてください。</div></div></details></div>`}
-function render(){const wasDirty=settingsDirty;clearSettingsDirty();lastLeaveRenderDate=today();captureSettingsOpen();applyDesign();const tabs=[['calendar','カレンダー'],['attendance','勤怠'],['travel','交通費'],['expense','経費'],['export','出力']];$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="navbtn ${active===k?'active':''}" data-action="tab" data-tab="${k}" aria-current="${active===k?'page':'false'}">${svg(k)}<span>${l}</span></button>`).join('');app.innerHTML=active==='calendar'?renderCalendar():KINDS.includes(active)?renderList():active==='export'?renderExport():renderSettings();showStatus();if(wasDirty&&cloud.session)scheduleSync()}
+
+function desktopNavSettings(){
+ return '<button type="button" class="navbtn pc-nav-only'+(active==='settings'?' active':'')+'" data-action="settings" aria-current="'+(active==='settings'?'page':'false')+'"><span class="sidebar-gear" aria-hidden="true">⚙</span><span>設定</span></button>';
+}
+function render(){const wasDirty=settingsDirty;clearSettingsDirty();lastLeaveRenderDate=today();captureSettingsOpen();applyDesign();const tabs=[['calendar','カレンダー'],['attendance','勤怠'],['travel','交通費'],['expense','経費'],['export','出力']];$('#nav').innerHTML=tabs.map(([k,l])=>`<button class="navbtn ${active===k?'active':''}" data-action="tab" data-tab="${k}" aria-current="${active===k?'page':'false'}">${svg(k)}<span>${l}</span></button>`).join('')+desktopNavSettings();app.innerHTML=active==='calendar'?renderCalendar():KINDS.includes(active)?renderList():active==='export'?renderExport():renderSettings();showStatus();if(wasDirty&&cloud.session)scheduleSync()}
 function changeTab(tab){if(active==='settings'&&tab==='settings')return;if(active==='settings'&&settingsDirty&&!confirm('保存していない設定を破棄しますか？'))return;active=tab;clearSettingsDirty();chosen.clear();search='';onlyIncomplete=false;if(externalPending&&!dlg.open)scopeFresh(true);render();window.scrollTo({top:0,behavior:'instant'});if(cloud.session)scheduleSync()}
 function changeMonth(delta){const d=dateFrom(month+'-01');d.setMonth(d.getMonth()+delta);month=dateKey(d).slice(0,7);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();selected=month+'-'+pad(Math.min(Number(selected.slice(8)),last));chosen.clear();render()}
 function options(values,val){return values.map(v=>`<option value="${esc(v)}" ${v===val?'selected':''}>${esc(v)}</option>`).join('')}
