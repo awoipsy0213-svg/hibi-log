@@ -80,7 +80,7 @@ def run(browser, base_url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base_url + "/index.html")
-        expect(page.locator(".release-label")).to_have_text("v1.22.1")
+        expect(page.locator(".release-label")).to_have_text("v1.23.0")
         expect(page.locator(".calendar-layout")).to_be_visible()
         date = page.evaluate("today()")
         page.locator('#daypanel [data-action="quick-work"]').click()
@@ -153,6 +153,7 @@ def run(browser, base_url):
         checks.append("search and bulk selection survive resize")
         tab(page,"export")
         page.locator('[data-action="export-range"][data-range="current"]').click()
+        page.locator("#raw-export summary").click()
         page.locator("#export-preview").click()
         expect(page.locator(".export-preview-scroll")).to_be_visible()
         page.set_viewport_size({"width":1440,"height":HEIGHT})
@@ -160,7 +161,7 @@ def run(browser, base_url):
         assert page.locator("#dialog").bounding_box()["width"] > 900
         page.locator("#dialog .dialoghead [data-action='close']").click()
         with page.expect_download() as info:
-            page.locator("#export-submit").click()
+            page.locator("#raw-submit").click()
         download = info.value
         assert download.suggested_filename.endswith(".xlsx")
         with zipfile.ZipFile(download.path()) as workbook:
@@ -228,7 +229,26 @@ def run(browser, base_url):
                     assert runs[1].find('{*}t').text=="出張について、下記の通り報告致します。"
                     assert doc.find('.//{*}c[@r="D38"]/{*}v').text==expected
             form.locator('[name="tripName"]').select_option("")
-        checks.append("Company workbook downloads")
+        page.locator("#exportform [name=from]").fill("2026-12-01")
+        page.locator("#exportform [name=to]").fill("2026-12-31")
+        form.locator('[name="tripName"]').select_option("Sample")
+        for field in ("recipient","destination","purpose","activity"):
+            form.locator('[name="'+field+'"]').fill("Sample")
+        page.locator("#export-submit").click()
+        expect(page.locator("#batch-files button").filter(has_text="出張旅費精算書")).to_have_count(1)
+        with page.expect_download() as info:
+            page.locator("#batch-files button").filter(has_text="ZIP").click()
+        with zipfile.ZipFile(info.value.path()) as archive:
+            assert archive.testzip() is None
+            assert all(n.endswith(".xlsx") for n in archive.namelist())
+            trip=[name for name in archive.namelist() if name.startswith("出張旅費精算書")]
+            assert len(trip)==1
+            with zipfile.ZipFile(io.BytesIO(archive.read(trip[0]))) as x:
+                assert "xl/worksheets/sheet2.xml" in x.namelist()
+        page.locator("[name=batchMonth]").fill("2028-02")
+        expect(page.locator("#exportform [name=to]")).to_have_value("2028-02-29")
+        expect(form.locator("[name=workMonth]")).to_have_value("2028-02")
+        checks.append("Company workbook downloads and batch export")
         assert not errors, errors
         print(json.dumps({"passed": len(checks), "checks": checks}, ensure_ascii=False, indent=2))
     except Exception:
