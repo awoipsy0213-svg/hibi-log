@@ -144,7 +144,7 @@ function workPage(v){
    if(day!==0&&day!==6&&!holidays.has(date)){
     for(const col of ['G','H'])values[col+row]={formula:'""',value:'',override:true};
    }
-   if(comp)earned++;
+   if(comp)earned+=v['credit_'+date]==='0.5'?0.5:1;
   }else{
    add('G',Math.min(minutes,480),'MIN('+net+',TIME(8,0,0))');
    add('H',Math.max(minutes-480,0),'IF('+net+'>TIME(8,0,0),'+net+'-TIME(8,0,0),"")');
@@ -167,8 +167,7 @@ function workPage(v){
  }
  for(const [c,n] of Object.entries(sums))values[c+48]=reportSum('SUM('+c+'17:'+c+'47)',n/1440);
  const balance=v.compOpen===''?null:Number(v.compOpen);
- if(v.compEarned!=='')earned=Number(v.compEarned);
- else if(earned)throw Error('代休支給があるため、当月積立日数を入力してください。');
+
  Object.assign(values,{N10:leaveDayText(balance),N11:leaveDayText(taken),N12:leaveDayText(earned),N13:leaveDayText(balance==null?null:balance+earned-taken)});
  return {name:mon+'月',values,second:year===2026&&v.holidays.trim()===holidayDefault(m)?null:second};
 }
@@ -260,7 +259,7 @@ document.addEventListener('change',e=>{
   reportDefaults();
   $('#company-download').textContent=e.target.value?'出張旅費精算書を出力':'旅費交通費精算表を出力';
  }
- if(e.target.name==='workMonth')e.target.form.elements.holidays.value=holidayDefault(e.target.value);
+
 });
 async function issueReport(action){
  const err=$('#company-export-error');err.textContent='';
@@ -279,3 +278,173 @@ async function issueReport(action){
   download(new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}),title.replace(/[\\/:*?"<>|]/g,'_')+'.xlsx');
  }catch(e){err.textContent=e.message;toast(e.message)}
 }
+
+function batchTripForm(name,fields){
+ const rows=tripRows(name);
+ if(fields.tripName===name)return fields;
+ const anchor=rows.find(r=>r.data.reportInfo);
+ let info;
+ try{info=JSON.parse(anchor?.data.reportInfo||'null')}catch{}
+ if(!info)throw Error('「対象出張」で選び、出張情報を入力・保存してください。');
+ const v={tripName:name,claimant:fields.claimant};
+ for(const key of ['depart','back','recipient','destination','purpose','activity','advance','units'])v[key]=info[key];
+ rows.filter(r=>r.kind==='expense'&&r.data.category==='宿泊費').forEach((r,i)=>{
+  const stay=info.hotels?.[r.id];
+  v['in'+i]=stay?.[0];v['out'+i]=stay?.[1];
+ });
+ return v;
+}
+function batchReports(range,kinds,v,extra=new Set()){
+ const within=d=>extra.has(d.slice(0,7))||(d>=range.from&&d<=range.to);
+ const jobs=[],issues=[],alerts=new Set(),names=new Set();
+ if(!kinds.length)throw Error('帳票を選択してください。');
+ if(!v.claimant.trim())throw Error('「会社提出用 Excel」の立替者を入力してください。');
+ const months=new Set(),trips=new Set(),fares=new Set();
+ for(const r of records()){
+  if(!within(r.date))continue;
+  const m=r.date.slice(0,7),name=hText(r.data.tripName);
+  if(r.kind==='attendance'){months.add(m);continue}
+  if(name){trips.add(name);continue}
+  if(companyEligible(r))fares.add(m);
+  else if(kinds.includes('fare'))alerts.add('通常精算の対象外の経費があります。記録一覧で確認できます。');
+ }
+ function queue(kind,title,build){
+  try{
+   const pages=build();
+   const base=title.replace(/[\\/:*?"<>|\x00-\x1f]/g,'_').slice(0,100);
+   let file=base+'.xlsx',n=1;
+   while(names.has(file.toLowerCase()))file=base+'_'+(++n)+'.xlsx';
+   names.add(file.toLowerCase());
+   jobs.push({kind,file,pages});
+  }catch(e){issues.push(title+'：'+e.message)}
+ }
+ if(kinds.includes('work'))for(const m of months){
+  queue('work','勤務表_'+v.claimant+'_'+m.replace('-','_'),()=>{
+   const fields=extra.has(m)?{...v,workMonth:m,holidays:v['holidays_'+m]??holidayDefault(m),compOpen:v['comp_'+m]||'',paidOpen:v['paid_'+m]||''}:m===v.workMonth?v:{...v,workMonth:m,holidays:holidayDefault(m),compOpen:'',paidOpen:''};
+   if(!m.startsWith('2026-')&&!extra.has(m)&&m!==v.workMonth)throw Error('祝日の確認が必要です。対象月に追加してください。');
+   if(!m.startsWith('2026-'))alerts.add('祝日欄は手入力です。入力内容を確認してください。');
+   const page=workPage(fields);
+   if(page.values.N6==='—'||page.values.N10==='—')alerts.add('未設定の休暇残高は「—」で表示します。');
+   const bounds=monthBounds(m);
+   if(!extra.has(m)&&(range.from>bounds.from||range.to<bounds.to))alerts.add('勤務表には該当月の全日を含めます。');
+   return [page];
+  });
+ }
+ if(kinds.includes('fare'))for(const m of fares){
+  queue('fare','旅費交通費精算表_'+v.claimant+'_'+m.replace('-','_'),()=>{
+   if(!v.companyName.trim())throw Error('会社名を入力してください。');
+   const b=monthBounds(m);
+   const part=extra.has(m)?{...b,settlementDate:b.to}:{from:b.from<range.from?range.from:b.from,to:b.to>range.to?range.to:b.to};
+   const result=companySettlement({...v,...part,tripName:''});
+   if(result.pending)throw Error('入力途中の明細が'+result.pending+'件あります。');
+   if(result.receiptCheck)alerts.add(m+' の領収書・証番を確認してください（'+result.receiptCheck+'件）。');
+   return farePages(result);
+  });
+ }
+ if(kinds.includes('trip'))for(const name of trips){
+  queue('trip','出張旅費精算書('+name+')_'+v.claimant,()=>{
+   const rows=tripRows(name);
+   if(rows.some(r=>!within(r.date)))alerts.add('期間をまたぐ出張は指定期間外の同名明細も含みます。重複提出にご注意ください。');
+   return tripPages(batchTripForm(name,v));
+  });
+ }
+ if(issues.length)throw Error('未出力です。次の項目を確認するか、対象のチェックを外してください。\n'+issues.join('\n'));
+ if(!jobs.length)throw Error('選択した期間・帳票に該当する明細がありません。'+[...alerts].join(''));
+ return {jobs,alerts:[...alerts]};
+}
+async function exportBatch(form){
+ const btn=$('#export-submit'),err=$('#batch-error'),panel=$('#batch-files');
+ if(!btn||btn.disabled)return;
+ panel.replaceChildren();err.textContent='';btn.disabled=true;
+ try{
+  const account=owner,source=db,settings=$('#companysettlementform');
+  const current=()=>form.isConnected&&owner===account&&db===source&&scopeFresh(false);
+  if(!current())throw Error('最新の記録を読み直してください。');
+  const range=exportRange(readExportForm(form));
+  const kinds=new FormData(form).getAll('reports');
+  const extra=new Set(new FormData(form).getAll('extraMonth'));
+  const {jobs,alerts}=batchReports(range,kinds,{...formValues(settings),...formValues(form)},extra);
+  const list=jobs.map(j=>j.file);
+  if(!confirm(['グラトリ書式で '+list.length+' ファイルを個別に出力します。',...list.slice(0,10),list.length>10?'ほか '+(list.length-10)+' ファイル':'',...alerts].filter(Boolean).join('\n')))return;
+  const files=Object.create(null),mime='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  const signature=()=>JSON.stringify([formValues(settings),[...new FormData(form)]]);
+  const initial=signature();
+  for(const job of jobs){
+   files[job.file]=await reportBook(job.kind,job.pages);
+   if(!current()||signature()!==initial)throw Error('入力内容が変わりました。もう一度出力してください。');
+  }
+  const label=document.createElement('p');label.className='muted';
+  label.textContent=list.length+'ファイルを作成しました。保存されなかった場合は下から個別に保存できます。';
+  panel.append(label);
+  function offer(title,action){
+   const b=document.createElement('button');b.type='button';b.className='btn outline';b.textContent=title;
+   b.style.cssText='white-space:normal;overflow-wrap:anywhere;height:auto;min-height:44px';
+   b.onclick=()=>{if(!current()||signature()!==initial){panel.replaceChildren();err.textContent='条件が変わりました。再出力してください。';return}action()};
+   panel.append(b);
+  }
+  if(list.length>1)offer('まとめてZIPで保存',()=>download(new Blob([zipStore(files)],{type:'application/zip'}),'提出用_'+range.from+'_'+range.to+'.zip'));
+  for(const name of list){
+   const save=()=>download(new Blob([files[name]],{type:mime}),name);
+   offer(name,save);
+   save();
+  }
+ }catch(e){err.textContent=e.message}
+ finally{btn.disabled=false}
+}
+document.addEventListener('input',e=>{
+ if(e.target.closest('#companysettlementform,#exportform'))$('#batch-files')?.replaceChildren();
+});
+
+function saveReportProfile(){
+ const f=$('#companysettlementform');
+ if(!f||!scopeFresh(false))return toast('最新の設定を読み直してください。');
+ const name=hText(f.elements.claimant.value,80),companyName=hText(f.elements.companyName.value,100);
+ if(!name||!companyName)return toast('会社名と立替者を入力してください。');
+ if(commit({...db,prefs:{...db.prefs,name,companyName}},'会社名と立替者を保存しました')){
+  f.elements.claimant.value=name;f.elements.companyName.value=companyName;
+  $('#batch-files')?.replaceChildren();
+ }
+}
+function changeReportMonth(m){
+ const f=$('#companysettlementform');
+ if(!f||!validDate(m+'-01'))return;
+ if(f.dataset.month!==m){
+  f.dataset.month=m;
+  f.elements.holidays.value=holidayDefault(m);
+  for(const key of ['paidOpen','compOpen'])f.elements[key].value='';
+ }
+ f.elements.workMonth.value=m;
+ $('#comp-summary').innerHTML=compSummary(m);
+}
+function syncBatchRange(range){
+ const f=$('#exportform'),c=$('#companysettlementform');
+ if(!f||!c)return;
+ f.elements.from.value=range.from;f.elements.to.value=range.to;
+ const from=range.from.slice(0,7),to=range.to.slice(0,7);
+ if(validDate(range.to))c.elements.settlementDate.value=range.to;
+ if(from===to&&validDate(from+'-01')){
+  changeReportMonth(from);
+  const all=monthBounds(from);
+  f.elements.batchMonth.value=range.from===all.from&&range.to===all.to?from:'';
+ }else f.elements.batchMonth.value='';
+ $('#extra-months').innerHTML=additionalMonths(f.elements.batchMonth.value);
+ $('#batch-files').replaceChildren();$('#batch-error').textContent='';
+ updateExportPreview(f);
+}
+document.addEventListener('change',e=>{
+ const t=e.target;
+ if(t.matches('[data-credit]')){
+  const box=t.closest('.data-note');
+  box.querySelector('[data-earned]').textContent=[...box.querySelectorAll('[data-credit]')].reduce((a,s)=>a+Number(s.value),0);
+ }
+ if(t.form?.id==='exportform'){
+  if(t.name==='extraMonth'){
+   const m=t.value,box=t.closest('label').nextElementSibling;
+   box.hidden=!t.checked;
+   box.innerHTML=t.checked?'<div class="data-note">'+compSummary(m)+'</div>'+field('祝日（日）','holidays_'+m,holidayDefault(m))+field('代休保有（日）','comp_'+m,'','number','step="any"')+field('有給保有（日・空欄は自動）','paid_'+m,'','number','step="any"'):'';
+  }
+  if(t.name==='batchMonth'&&validDate(t.value+'-01'))syncBatchRange(monthBounds(t.value));
+  if(['from','to'].includes(t.name))syncBatchRange({from:t.form.elements.from.value,to:t.form.elements.to.value});
+ }
+ if(t.form?.id==='companysettlementform'&&t.name==='workMonth')changeReportMonth(t.value);
+});
