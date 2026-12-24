@@ -80,7 +80,7 @@ def run(browser, base_url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base_url + "/index.html")
-        expect(page.locator(".release-label")).to_have_text("v1.20.0")
+        expect(page.locator(".release-label")).to_have_text("v1.22.0")
         expect(page.locator(".calendar-layout")).to_be_visible()
         date = page.evaluate("today()")
         page.locator('#daypanel [data-action="quick-work"]').click()
@@ -182,6 +182,42 @@ def run(browser, base_url):
         tab(page,"attendance")
         expect(page.locator(".pc-timeline-cell").filter(has_text="Responsive test")).to_be_visible()
         checks.append("saved data survives page reload")
+        tab(page,"export")
+        page.on("dialog", lambda dialog: dialog.accept())
+        page.evaluate("""() => {
+            for(let i=0;i<10;i++){
+                const r=makeRecord('travel',i?'2027-01-01':'2026-12-31',{...defaultData('travel'),from:'Origin',to:'Destination',unitFare:500,trip:'片道',tripName:'Sample'});
+                db.records[r.id]=r;
+            }
+            render();
+        }""")
+        for width in (390,1440):
+            page.set_viewport_size({"width":width,"height":HEIGHT})
+            page.locator('#companysettlementform [name="claimant"]').fill("Test")
+            page.locator('#companysettlementform [name="companyName"]').fill("Example")
+            for action in ("work-export","company-export"):
+                with page.expect_download() as info:
+                    page.locator('[data-action="'+action+'"]').click()
+                with zipfile.ZipFile(info.value.path()) as z:
+                    assert z.testzip() is None
+                    assert "xl/sharedStrings.xml" not in z.namelist()
+                    for entry in z.namelist():
+                        ET.fromstring(z.read(entry))
+                    assert b"Print_Area" in z.read("xl/workbook.xml")
+                    assert b"Test" in z.read("xl/worksheets/sheet1.xml")
+            form=page.locator("#companysettlementform")
+            form.locator('[name="tripName"]').select_option("Sample")
+            for field in ("recipient","destination","purpose","activity"):
+                form.locator('[name="'+field+'"]').fill("Sample")
+            with page.expect_download() as info:
+                form.locator('[data-action="company-export"]').click()
+            with zipfile.ZipFile(info.value.path()) as z:
+                assert z.testzip() is None
+                for i,expected in [(1,"4500"),(2,"500")]:
+                    doc=ET.fromstring(z.read(f"xl/worksheets/sheet{i}.xml"))
+                    assert doc.find('.//{*}c[@r="D38"]/{*}v').text==expected
+            form.locator('[name="tripName"]').select_option("")
+        checks.append("Company workbook downloads")
         assert not errors, errors
         print(json.dumps({"passed": len(checks), "checks": checks}, ensure_ascii=False, indent=2))
     except Exception:
