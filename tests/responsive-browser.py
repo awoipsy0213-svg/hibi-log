@@ -185,6 +185,54 @@ def run(browser, base_url):
         checks.append("saved data survives page reload")
         tab(page,"export")
         page.on("dialog", lambda dialog: dialog.accept())
+        page.reload()
+        page.set_viewport_size({"width":390,"height":HEIGHT})
+        page.evaluate("""() => {month='2032-03';selected='2032-03-01';active='calendar';render()}""")
+        for date in ('2032-03-01','2032-03-03'):
+            page.evaluate("(day)=>{selected=day;render()}",date)
+            page.locator('#daypanel [data-action="add"][data-kind="attendance"]').click()
+            editor.locator('[name="type"]').select_option("出張勤務")
+            editor.locator('[data-action="editor-preset"]').click()
+            editor.locator('[name="tripName"]').fill("March test")
+            if date.endswith("01"):
+                for key,val in dict(destination="City",site="Venue",purpose="Setup",activity="Install",recipient="Manager",hotel0="Hotel",in0="2032-03-01",out0="2032-03-03",cost0="16000",rate="2000",advance="1000").items():
+                    editor.locator('[name="bt_'+key+'"]').fill(val)
+            else:
+                expect(editor.locator('[name="bt_hotel0"]')).to_have_value("Hotel")
+                expect(editor.locator("#duty-total")).to_contain_text("4,000")
+            expect(editor.locator("#calculated")).to_have_text("8h")
+            save_editor(page)
+        page.locator('#daypanel [data-action="add"][data-kind="travel"]').click()
+        expect(editor.locator('[name="tripName"]')).to_have_value("March test")
+        editor.locator('[name="from"]').fill("Station A")
+        editor.locator('[name="to"]').fill("Station B")
+        editor.locator('[name="trip"]').select_option("片道")
+        editor.locator('[name="unitFare"]').fill("500")
+        save_editor(page)
+        page.reload()
+        page.evaluate("""() => {month='2032-03';selected='2032-03-03';active='calendar';render()}""")
+        assert page.evaluate("""() => {
+            const range=monthBounds(month),v={companyName:'Example',claimant:'Worker',settlementDate:range.to,workMonth:month,holidays:'',paidOpen:'0',compOpen:'0'};
+            const a=records('attendance',month);
+            const jobs=batchReports(range,['work','fare','trip'],v).jobs;
+            return a.length===2 && a.every(r=>attendanceCalc(cleanRecord(r).data)===480) &&
+                jobs.length===2 && jobs[0].pages[0].values.G48.value===16/24 &&
+                jobs[1].pages[0].values.D38.value===19500;
+        }""")
+        page.locator('[data-action="duty-report"]').click()
+        expect(form.locator('[name="tripName"]')).to_have_value("March test")
+        form.locator('[name="claimant"]').fill("Worker")
+        with page.expect_download() as info:
+            form.locator('[data-action="company-export"]').click()
+        with zipfile.ZipFile(info.value.path()) as archive:
+            sheet=ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
+            for cell,value in dict(B36="2",C36="2000",E36="4000",P26="500",P32="16000",K36="1000",D38="19500").items():
+                assert sheet.find('.//{*}c[@r="'+cell+'"]/{*}v').text==value,cell
+            for cell,value in dict(C30="Hotel",D8="City",D11="Venue / Install").items():
+                assert sheet.find('.//{*}c[@r="'+cell+'"]/{*}is/{*}t').text==value,cell
+        checks.append("Trip attendance, allowance days, lodging, transport, advance and XLSX")
+        page.reload()
+        tab(page,"export")
         page.evaluate("""() => {
             const fixed=makeRecord('attendance','2026-12-08',defaultAttendance());
             db.records[fixed.id]=fixed;
@@ -240,12 +288,13 @@ def run(browser, base_url):
         page.on("download",lambda d: emitted.append(d.suggested_filename))
         page.locator("#export-submit").click()
         expect(page.locator("#batch-files button").filter(has_text="出張旅費精算書")).to_have_count(1)
-        download_zip=page.locator("#batch-files button").filter(has_text="ZIP")
+        download_zip=page.locator("#batch-files a[download]")
         expect(download_zip).to_be_visible()
-        print("Batch downloads",emitted,flush=True)
+        print("Batch downloads",emitted,errors,flush=True)
         with page.expect_download(predicate=lambda d: d.suggested_filename.endswith(".zip"),timeout=10000) as info:
             download_zip.click()
             expect(page.locator("#batch-error")).to_be_empty()
+            print("ZIP link",download_zip.get_attribute("href"),emitted,errors,flush=True)
         with zipfile.ZipFile(info.value.path()) as archive:
             assert archive.testzip() is None
             assert all(n.endswith(".xlsx") for n in archive.namelist())
@@ -258,52 +307,6 @@ def run(browser, base_url):
         expect(form.locator("[name=workMonth]")).to_have_value("2028-02")
         checks.append("Company workbook downloads and batch export")
         # Exercise real forms, using only the isolated local test account.
-        page.reload()
-        page.set_viewport_size({"width":390,"height":HEIGHT})
-        page.evaluate("""() => {month='2032-03';selected='2032-03-01';active='calendar';render()}""")
-        for date in ('2032-03-01','2032-03-03'):
-            page.evaluate("(day)=>{selected=day;render()}",date)
-            page.locator('#daypanel [data-action="add"][data-kind="attendance"]').click()
-            editor.locator('[name="type"]').select_option("出張勤務")
-            editor.locator('[data-action="editor-preset"]').click()
-            editor.locator('[name="tripName"]').fill("March test")
-            if date.endswith("01"):
-                for key,val in dict(destination="City",site="Venue",purpose="Setup",activity="Install",recipient="Manager",hotel0="Hotel",in0="2032-03-01",out0="2032-03-03",cost0="16000",rate="2000",advance="1000").items():
-                    editor.locator('[name="bt_'+key+'"]').fill(val)
-            else:
-                expect(editor.locator('[name="bt_hotel0"]')).to_have_value("Hotel")
-                expect(editor.locator("#duty-total")).to_contain_text("4,000")
-            expect(editor.locator("#calculated")).to_have_text("8h")
-            save_editor(page)
-        page.locator('#daypanel [data-action="add"][data-kind="travel"]').click()
-        expect(editor.locator('[name="tripName"]')).to_have_value("March test")
-        editor.locator('[name="from"]').fill("Station A")
-        editor.locator('[name="to"]').fill("Station B")
-        editor.locator('[name="trip"]').select_option("片道")
-        editor.locator('[name="unitFare"]').fill("500")
-        save_editor(page)
-        page.reload()
-        page.evaluate("""() => {month='2032-03';selected='2032-03-03';active='calendar';render()}""")
-        assert page.evaluate("""() => {
-            const range=monthBounds(month),v={companyName:'Example',claimant:'Worker',settlementDate:range.to,workMonth:month,holidays:'',paidOpen:'0',compOpen:'0'};
-            const a=records('attendance',month);
-            const jobs=batchReports(range,['work','fare','trip'],v).jobs;
-            return a.length===2 && a.every(r=>attendanceCalc(cleanRecord(r).data)===480) &&
-                jobs.length===2 && jobs[0].pages[0].values.G48.value===16/24 &&
-                jobs[1].pages[0].values.D38.value===19500;
-        }""")
-        page.locator('[data-action="duty-report"]').click()
-        expect(form.locator('[name="tripName"]')).to_have_value("March test")
-        form.locator('[name="claimant"]').fill("Worker")
-        with page.expect_download() as info:
-            form.locator('[data-action="company-export"]').click()
-        with zipfile.ZipFile(info.value.path()) as archive:
-            sheet=ET.fromstring(archive.read("xl/worksheets/sheet1.xml"))
-            for cell,value in dict(B36="2",C36="2000",E36="4000",P26="500",P32="16000",K36="1000",D38="19500").items():
-                assert sheet.find('.//{*}c[@r="'+cell+'"]/{*}v').text==value,cell
-            for cell,value in dict(C30="Hotel",D8="City",D11="Venue / Install").items():
-                assert sheet.find('.//{*}c[@r="'+cell+'"]/{*}is/{*}t').text==value,cell
-        checks.append("Trip attendance, allowance days, lodging, transport, advance and XLSX")
         assert not errors, errors
         print(json.dumps({"passed": len(checks), "checks": checks}, ensure_ascii=False, indent=2))
     except Exception:

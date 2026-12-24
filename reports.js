@@ -511,7 +511,17 @@ async function exportBatch(form){
    b.onclick=()=>{if(!current()||signature()!==initial){panel.replaceChildren();err.textContent='条件が変わりました。再出力してください。';return}action()};
    panel.append(b);
   }
-  if(list.length>1)offer('まとめてZIPで保存',()=>download(new Blob([zipStore(files)],{type:'application/zip'}),'提出用_'+range.from+'_'+range.to+'.zip'));
+  if(list.length>1){
+   const link=document.createElement('a');
+   link.className='btn outline';link.textContent='まとめてZIPで保存';
+   link.download='提出用_'+range.from+'_'+range.to+'.zip';link.href='#';
+   link.onclick=e=>{
+    if(!current()||signature()!==initial){e.preventDefault();panel.replaceChildren();err.textContent='条件が変わりました。再出力してください。';return}
+    const url=URL.createObjectURL(new Blob([zipStore(files)],{type:'application/zip'}));
+    link.href=url;setTimeout(()=>URL.revokeObjectURL(url),30000);
+   };
+   panel.append(link);
+  }
   for(const name of list){
    const save=()=>download(new Blob([files[name]],{type:mime}),name);
    offer(name,save);
