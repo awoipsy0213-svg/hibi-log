@@ -25,6 +25,7 @@ jobs:
         run: |
           node tests/cloud-sync.test.mjs
           node tests/responsive-ui.test.mjs
+          node tests/company-settlement.test.mjs
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'

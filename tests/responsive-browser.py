@@ -80,7 +80,7 @@ def run(browser, base_url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base_url + "/index.html")
-        expect(page.locator(".release-label")).to_have_text("v1.20.0")
+        expect(page.locator(".release-label")).to_have_text("v1.21.0")
         expect(page.locator(".calendar-layout")).to_be_visible()
         date = page.evaluate("today()")
         page.locator('#daypanel [data-action="quick-work"]').click()
