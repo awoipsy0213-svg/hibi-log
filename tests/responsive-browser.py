@@ -186,6 +186,8 @@ def run(browser, base_url):
         tab(page,"export")
         page.on("dialog", lambda dialog: dialog.accept())
         page.evaluate("""() => {
+            const fixed=makeRecord('attendance','2026-12-08',defaultAttendance());
+            db.records[fixed.id]=fixed;
             for(let i=0;i<10;i++){
                 const r=makeRecord('travel',i?'2027-01-01':'2026-12-31',{...defaultData('travel'),from:'Origin',to:'Destination',unitFare:500,trip:'片道',tripName:'Sample'});
                 db.records[r.id]=r;
@@ -234,10 +236,16 @@ def run(browser, base_url):
         form.locator('[name="tripName"]').select_option("Sample")
         for field in ("recipient","destination","purpose","activity"):
             form.locator('[name="'+field+'"]').fill("Sample")
+        emitted=[]
+        page.on("download",lambda d: emitted.append(d.suggested_filename))
         page.locator("#export-submit").click()
         expect(page.locator("#batch-files button").filter(has_text="出張旅費精算書")).to_have_count(1)
-        with page.expect_download() as info:
-            page.locator("#batch-files button").filter(has_text="ZIP").click()
+        download_zip=page.locator("#batch-files button").filter(has_text="ZIP")
+        expect(download_zip).to_be_visible()
+        print("Batch downloads",emitted,flush=True)
+        with page.expect_download(predicate=lambda d: d.suggested_filename.endswith(".zip"),timeout=10000) as info:
+            download_zip.click()
+            expect(page.locator("#batch-error")).to_be_empty()
         with zipfile.ZipFile(info.value.path()) as archive:
             assert archive.testzip() is None
             assert all(n.endswith(".xlsx") for n in archive.namelist())
