@@ -80,7 +80,7 @@ def run(browser, base_url):
     page.on("pageerror", lambda error: errors.append(str(error)))
     try:
         page.goto(base_url + "/index.html")
-        expect(page.locator(".release-label")).to_have_text("v1.22.0")
+        expect(page.locator(".release-label")).to_have_text("v1.22.1")
         expect(page.locator(".calendar-layout")).to_be_visible()
         date = page.evaluate("today()")
         page.locator('#daypanel [data-action="quick-work"]').click()
@@ -205,6 +205,13 @@ def run(browser, base_url):
                         ET.fromstring(z.read(entry))
                     assert b"Print_Area" in z.read("xl/workbook.xml")
                     assert b"Test" in z.read("xl/worksheets/sheet1.xml")
+                    if action=="work-export":
+                        sheet=ET.fromstring(z.read("xl/worksheets/sheet1.xml"))
+                        assert "水色" in "".join(sheet.find('.//{*}c[@r="O17"]').itertext())
+                        assert sheet.find('.//{*}c[@r="G17"]/{*}f') is not None
+                    else:
+                        ref=ET.fromstring(z.read("xl/worksheets/sheet2.xml"))
+                        assert ref.find('.//{*}c[@r="B30"]/{*}f').text=="SUM(G30:I30)"
             form=page.locator("#companysettlementform")
             form.locator('[name="tripName"]').select_option("Sample")
             for field in ("recipient","destination","purpose","activity"):
@@ -215,6 +222,10 @@ def run(browser, base_url):
                 assert z.testzip() is None
                 for i,expected in [(1,"4500"),(2,"500")]:
                     doc=ET.fromstring(z.read(f"xl/worksheets/sheet{i}.xml"))
+                    runs=doc.findall('.//{*}c[@r="B6"]/{*}is/{*}r')
+                    assert len(runs)==2 and runs[0].find('{*}rPr/{*}u') is not None
+                    assert runs[0].find('{*}t').text=="『Sample』"
+                    assert runs[1].find('{*}t').text=="出張について、下記の通り報告致します。"
                     assert doc.find('.//{*}c[@r="D38"]/{*}v').text==expected
             form.locator('[name="tripName"]').select_option("")
         checks.append("Company workbook downloads")

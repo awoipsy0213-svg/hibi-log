@@ -1,6 +1,6 @@
 'use strict';
-const CACHE='hibi-log-static-v1.22.0';
-const CORE=['./index.html','./forms.js','./reports.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
+const CACHE='hibi-log-static-v1.22.1';
+const CORE=['./index.html','./forms.js?v=1.22.1','./reports.js?v=1.22.1','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE.map(p=>new Request(p,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('hibi-log-static-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{

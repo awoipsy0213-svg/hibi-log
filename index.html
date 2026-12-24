@@ -277,13 +277,13 @@
 </style>
 </head>
 <body>
-<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.22.0</div></div></div><div class="topmeta"><button type="button" class="status sync-status-button" id="status" data-action="cloud-status" aria-label="アカウントと同期状況">端末保存</button><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
+<main class="wrap"><header class="top"><div class="brand"><div class="brandmark" aria-hidden="true">日</div><div><h1>日々ログ</h1><div class="release-label">v1.22.1</div></div></div><div class="topmeta"><button type="button" class="status sync-status-button" id="status" data-action="cloud-status" aria-label="アカウントと同期状況">端末保存</button><button class="topshare" data-action="share-open" aria-label="チャット共有・開発用" title="チャット共有・開発用"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg><span>共有</span></button><button class="iconbutton" data-action="settings" aria-label="設定" title="設定">⚙</button></div></header><div id="app"></div></main>
 <nav class="nav" aria-label="メインメニュー"><div class="navinner" id="nav"></div></nav><dialog id="dialog" aria-labelledby="dialog-title"></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div><input type="file" id="importfile" accept=".json,application/json" class="hidden"><input type="file" id="receiptfile" accept="image/*,application/pdf" class="hidden"><input type="file" id="receiptcamera" accept="image/*" capture="environment" class="hidden">
-<script src="./forms.js"></script>
-<script src="./reports.js"></script>
+<script src="./forms.js?v=1.22.1"></script>
+<script src="./reports.js?v=1.22.1"></script>
 <script>
 'use strict';
-const APP_RELEASE='1.22.0';
+const APP_RELEASE='1.22.1';
 const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';
 const $=s=>document.querySelector(s), app=$('#app'), dlg=$('#dialog');
 const KINDS=['attendance','travel','expense'];
