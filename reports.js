@@ -11,14 +11,37 @@ async function reportBook(kind,pages){
  const first=book.querySelector('sheet'),area=book.querySelector('definedName');
  const attr='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
  const clone=e=>e.parentNode.appendChild(e.cloneNode(true));
- function fill(doc,values){
+ function fill(doc,values,calendar=false){
   const cells=new Map([...doc.getElementsByTagName('c')].map(c=>[c.getAttribute('r'),c]));
+  // A 31-day template has WEEKDAY formulas even on dates absent from shorter months.
+  // Match the short-month original: leave those inputs empty, retaining the styled cells.
+  if(kind==='work'&&!calendar)for(let n=45;n<=47;n++){
+   if(values['B'+n]?.value==='')for(const col of ['G','H']){
+    const cell=cells.get(col+n);
+    if(cell?.querySelector('f')){cell.replaceChildren();cell.removeAttribute('t')}
+   }
+  }
   for(const [address,entry] of Object.entries(values)){
    if(entry==null||entry==='')continue;
    const c=cells.get(address);
    if(!c)throw Error('原本にセルがありません '+address);
    const add=(tag,value)=>{const e=doc.createElementNS(c.namespaceURI,tag);e.textContent=String(value);c.appendChild(e);return e};
    const v=entry.value??entry;
+   if(kind==='trip'&&address==='B6'){
+    // Keep both original runs, including underline, font, size and the fixed sentence.
+    const runs=c.querySelectorAll('is > r > t');
+    if(runs.length!==2)throw Error('出張報告書の書式を読み直してください。');
+    runs[0].textContent='『'+String(v).replace(/[\x00-\x1f]/g,'')+'』';
+    continue;
+   }
+   const original=c.querySelector('f');
+   if(original&&!entry.override){
+    // Refresh only the cached result. Shared formulas retain their original references.
+    c.querySelector('v')?.remove();c.removeAttribute('t');
+    if(v==='')c.setAttribute('t','str');
+    add('v',v);continue;
+   }
+   if(c.children.length&&!entry.override&&!calendar)throw Error('固定セルへの書き込みを停止しました '+address);
    c.replaceChildren();c.removeAttribute('t');
    if(entry.formula)add('f',entry.formula);
    if(entry.formula&&v===''){c.setAttribute('t','str');add('v','')}
@@ -52,7 +75,8 @@ async function reportBook(kind,pages){
   if(i)doc.querySelector('sheetView')?.removeAttribute('tabSelected');
   doc.documentElement.removeAttribute('xr:uid');
   fill(doc,p.values);save(path,doc);
-  if(p.second){const key='xl/worksheets/sheet2.xml',other=parse(key);fill(other,p.second);save(key,other)}
+  if(p.second){const key='xl/worksheets/sheet2.xml',other=parse(key);for(const c of other.getElementsByTagName('c'))if(/^[A-D](?:[1-9]|1[0-9])$/.test(c.getAttribute('r'))){c.replaceChildren();c.removeAttribute('t')}
+   fill(other,p.second,true);save(key,other)}
  }
  save(wp,book);save(rp,rels);save(cp,types);
  return zipStore(files);
@@ -116,11 +140,16 @@ function workPage(v){
    const legal=d.type==='法定休日出勤'||(day===0&&d.type!=='法定外休日出勤'),comp=d.holidayComp==='代休支給';
    if(isHoliday(d)&&!d.holidayComp)throw Error(date+' の休日支給区分を選択してください。');
    add(comp?(legal?'L':'K'):(legal?'J':'I'),minutes,net);
+   // A weekday explicitly recorded as holiday work must not also count as normal hours.
+   if(day!==0&&day!==6&&!holidays.has(date)){
+    for(const col of ['G','H'])values[col+row]={formula:'""',value:'',override:true};
+   }
    if(comp)earned++;
   }else{
    add('G',Math.min(minutes,480),'MIN('+net+',TIME(8,0,0))');
    add('H',Math.max(minutes-480,0),'IF('+net+'>TIME(8,0,0),'+net+'-TIME(8,0,0),"")');
    if(minutes<=480)values['H'+row].value='';
+   if(span&&overlapLeave(d,start,end)>0)for(const col of ['G','H'])values[col+row].override=true;
   }
   let night=0;
   for(const [a,b] of [[0,300],[1320,1740],[2760,2880]]){
@@ -141,7 +170,7 @@ function workPage(v){
  if(v.compEarned!=='')earned=Number(v.compEarned);
  else if(earned)throw Error('代休支給があるため、当月積立日数を入力してください。');
  Object.assign(values,{N10:leaveDayText(balance),N11:leaveDayText(taken),N12:leaveDayText(earned),N13:leaveDayText(balance==null?null:balance+earned-taken)});
- return {name:mon+'月',values,second};
+ return {name:mon+'月',values,second:year===2026&&v.holidays.trim()===holidayDefault(m)?null:second};
 }
 
 function tripRows(name){
@@ -208,7 +237,7 @@ function tripPages(v,save=false){
  const pages=[],count=Math.max(1,Math.ceil(lines.length/9),Math.ceil(hotels.length/2));
  for(let i=0;i<count;i++){
   const [D9,F9,H9]=v.depart.split('-').map(Number),[K9,M9,O9]=v.back.split('-').map(Number);
-  const values={A2:v.recipient,A4:v.claimant,B6:'『'+v.tripName+'』出張について、下記の通り報告致します。'+(count>1?' ('+(i+1)+'/'+count+')':''),D8:v.destination,D9,F9,H9,K9,M9,O9,D10:v.purpose,D11:v.activity,B36:i?0:units,C36:i||!units?0:allowance/units,K36:i?0:advance};
+  const values={A2:v.recipient,A4:v.claimant,B6:v.tripName,D8:v.destination,D9,F9,H9,K9,M9,O9,D10:v.purpose,D11:v.activity,B36:i?0:units,C36:i||!units?0:allowance/units,K36:i?0:advance};
   function write(items,size,start){
    let sum=0;
    items.slice(i*size,(i+1)*size).forEach((r,j)=>{
