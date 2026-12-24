@@ -220,6 +220,7 @@ def run(browser, base_url):
                 jobs[1].pages[0].values.D38.value===19500;
         }""")
         page.locator('[data-action="duty-report"]').click()
+        form=page.locator("#companysettlementform")
         expect(form.locator('[name="tripName"]')).to_have_value("March test")
         form.locator('[name="claimant"]').fill("Worker")
         with page.expect_download() as info:
@@ -231,6 +232,7 @@ def run(browser, base_url):
             for cell,value in dict(C30="Hotel",D8="City",D11="Venue / Install").items():
                 assert sheet.find('.//{*}c[@r="'+cell+'"]/{*}is/{*}t').text==value,cell
         checks.append("Trip attendance, allowance days, lodging, transport, advance and XLSX")
+        print(checks[-1],flush=True)
         page.reload()
         tab(page,"export")
         page.evaluate("""() => {
