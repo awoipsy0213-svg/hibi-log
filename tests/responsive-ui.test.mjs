@@ -15,6 +15,6 @@ assert.ok(html.includes('@media(min-width:760px) and (max-width:1023px)'));
 assert.ok(html.includes('@media(min-width:1024px)'));
 assert.ok(html.includes('.navbtn.pc-nav-only{display:flex}'));
 assert.ok(html.includes('padding-bottom:calc(86px + var(--safe))'));
-assert.ok(html.includes("const APP_RELEASE='1.21.0'")&&sw.includes('hibi-log-static-v1.21.0'));
+assert.ok(html.includes("const APP_RELEASE='1.22.0'")&&sw.includes('hibi-log-static-v1.22.0'));
 assert.ok(js.includes("const VERSION=1, STORE='hibi-log-v1', CLOUD='hibi-log-cloud-v1', DRAFTS='hibi-log-drafts-v1';"));
 console.log(checks.length+' responsive rendering checks and 8 static checks passed');
