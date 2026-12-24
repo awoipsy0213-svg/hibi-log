@@ -13,6 +13,14 @@ async function reportBook(kind,pages){
  const clone=e=>e.parentNode.appendChild(e.cloneNode(true));
  function fill(doc,values,calendar=false){
   const cells=new Map([...doc.getElementsByTagName('c')].map(c=>[c.getAttribute('r'),c]));
+  // A 31-day template has WEEKDAY formulas even on dates absent from shorter months.
+  // Match the short-month original: leave those inputs empty, retaining the styled cells.
+  if(kind==='work'&&!calendar)for(let n=45;n<=47;n++){
+   if(values['B'+n]?.value==='')for(const col of ['G','H']){
+    const cell=cells.get(col+n);
+    if(cell?.querySelector('f')){cell.replaceChildren();cell.removeAttribute('t')}
+   }
+  }
   for(const [address,entry] of Object.entries(values)){
    if(entry==null||entry==='')continue;
    const c=cells.get(address);
